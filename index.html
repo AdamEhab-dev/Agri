@@ -103,7 +103,7 @@ a { color: inherit; }
 /* ---------- journey ---------- */
 .journey { position: relative; height: 620vh; }
 .stage, .stage * { touch-action: none; }
-.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; touch-action: none; direction: ltr; user-select: none; -webkit-user-select: none; }
+.stage { position: fixed; inset: 0; z-index: 1; height: 100vh; height: 100svh; overflow: hidden; background: #000; touch-action: none; direction: ltr; user-select: none; -webkit-user-select: none; }
 .stage.grab .can { cursor: grab; }
 .stage.dragging, .stage.dragging .can { cursor: grabbing; }
 .floor { position: absolute; inset: 0; background:
@@ -233,7 +233,9 @@ a { color: inherit; }
 .menu.open { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 .menu a { padding: 8px 0; font-size: 17px; font-weight: 600; text-decoration: none; color: rgba(255,255,255,.55); transition: color .12s, transform .12s; }
 .menu a:hover { color: #fff; transform: translateX(-4px); }
-.progress { position: fixed; z-index: 65; top: 0; left: 0; height: 2px; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, transparent, #fff); }
+.progress { position: fixed; z-index: 65; top: 0; left: 0; right: 0; height: 2px; pointer-events: none; }
+.progress .pfill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, transparent, rgba(255,255,255,.75)); }
+.progress .phead { position: absolute; top: -1px; left: 0; width: 26px; height: 4px; margin-left: -26px; border-radius: 99px; background: #fff; box-shadow: 0 0 12px 2px #fff, 0 0 22px 4px var(--fc); transform: translate3d(0,0,0); }
 .corner { position: fixed; z-index: 40; width: 10px; height: 10px; border: 0 solid rgba(255,255,255,.35); pointer-events: none; }
 .corner.a { left: clamp(14px, 3.5vw, 48px); top: 96px; border-left-width: 1px; border-top-width: 1px; }
 .corner.b { right: clamp(14px, 3.5vw, 48px); top: 96px; border-right-width: 1px; border-top-width: 1px; }
@@ -241,7 +243,7 @@ a { color: inherit; }
 .corner.d { right: clamp(14px, 3.5vw, 48px); bottom: 26px; border-right-width: 1px; border-bottom-width: 1px; }
 
 /* ---------- FAQ ---------- */
-.faq { position: relative; padding: 18vh max(16px, env(safe-area-inset-left, 0px)) 14vh; background: linear-gradient(180deg, #000, #0a0c09 30%, #181b16 100%); overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 900px; }
+.faq { position: relative; z-index: 5; padding: 18vh max(16px, env(safe-area-inset-left, 0px)) 14vh; background: linear-gradient(180deg, rgba(4,6,5,.58) 0%, rgba(8,11,9,.82) 22%, rgba(16,20,16,.88) 100%); overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .faq::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255,255,255,.1), transparent 70%); pointer-events: none; }
 .faq-head { position: relative; margin: 0 auto 9vh; max-width: 1300px; padding: 0 clamp(0px, 3vw, 40px); }
 .faq-head h2 { margin: 0; width: max-content; margin-inline-start: 0; font-size: 12vw; line-height: .78; color: #fff;
@@ -253,7 +255,7 @@ a { color: inherit; }
 .faq-item { border-bottom: 1px solid var(--line); transition: opacity .2s; }
 .faq-list.has-open .faq-item:not(.open) { opacity: .42; }
 .faq-item button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; text-align: right; font-size: clamp(17px, 1.6vw, 21px); font-weight: 600; }
-.faq-item button svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.8; transition: transform .22s cubic-bezier(.2,1.6,.4,1); }
+.faq-item button svg { flex: none; width: 22px; height: 14px; fill: #fff; stroke: none; transition: transform .28s cubic-bezier(.2,1.5,.4,1); }
 .faq-item.open button svg { transform: rotate(180deg); }
 .ans { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s cubic-bezier(.2,1.2,.3,1); }
 .open .ans { grid-template-rows: 1fr; }
@@ -262,7 +264,7 @@ a { color: inherit; }
 .open .ans p { transform: none; opacity: 1; }
 
 /* distribution + quote + footer */
-.where { padding: 12vh max(16px, env(safe-area-inset-left, 0px)) 4vh; background: #181b16; text-align: center; content-visibility: auto; contain-intrinsic-size: auto 1000px; }
+.where { position: relative; z-index: 5; padding: 12vh max(16px, env(safe-area-inset-left, 0px)) 4vh; background: rgba(16,20,16,.90); text-align: center; content-visibility: auto; contain-intrinsic-size: auto 1000px; }
 .where h3 { margin: 0 0 12px; font-size: clamp(34px, 4.4vw, 60px); }
 .where p { margin: 0 auto 26px; max-width: 46ch; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 760px; margin: 0 auto; }
@@ -331,7 +333,7 @@ a { color: inherit; }
   .rep dd { font-size: 14px; }
   .mctl button { width: 38px; height: 38px; }
 }
-.join { padding: 12vh max(16px, env(safe-area-inset-left, 0px)) 10vh; background: linear-gradient(180deg, #181b16, #080a07); text-align: center; content-visibility: auto; contain-intrinsic-size: auto 600px; }
+.join { position: relative; z-index: 5; padding: 12vh max(16px, env(safe-area-inset-left, 0px)) 10vh; background: linear-gradient(180deg, rgba(16,20,16,.88), rgba(7,10,8,.80)); text-align: center; content-visibility: auto; contain-intrinsic-size: auto 600px; }
 .join h3 { margin: 0 0 12px; font-size: clamp(40px, 5.6vw, 80px); }
 .join p { margin: 0 auto 28px; max-width: 42ch; color: var(--muted); }
 .join form { display: grid; gap: 12px; max-width: 420px; margin: 0 auto; }
@@ -341,7 +343,12 @@ a { color: inherit; }
 .join .go:hover { transform: scale(1.02); }
 .join small { display: block; margin-top: 16px; font-size: 13px; color: var(--muted); }
 .join .ok { margin-top: 14px; min-height: 1.6em; font-size: 15px; font-weight: 600; color: color-mix(in srgb, var(--fc) 45%, #fff); }
-.foot { padding: 28px max(16px, env(safe-area-inset-left, 0px)) calc(36px + env(safe-area-inset-bottom, 0px)); background: #080a07; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+.foot { position: relative; z-index: 5; padding: 28px max(16px, env(safe-area-inset-left, 0px)) calc(36px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(7,10,8,.82), rgba(4,6,5,.52)); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+.loop-tail { position: relative; z-index: 2; height: 100vh; height: 100svh; pointer-events: none; background: transparent; }
+/* Overview card sleek HUD corner brackets */
+.fact[data-i="0"]::before, .fact[data-i="0"]::after { content: ""; position: absolute; width: 11px; height: 11px; border: 0 solid rgba(255,255,255,.38); pointer-events: none; }
+.fact[data-i="0"]::before { top: -8px; right: -8px; border-top-width: 1px; border-right-width: 1px; }
+.fact[data-i="0"]::after { bottom: -8px; left: -8px; border-bottom-width: 1px; border-left-width: 1px; }
 .foot a { text-decoration: none; }
 .foot a:hover { color: #fff; }
 
@@ -355,10 +362,10 @@ a { color: inherit; }
 .curtain::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: #fff; box-shadow: 0 0 24px 4px var(--fc); }
 .curtain .cm { text-align: center; line-height: .8; opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .35s .15s, transform .5s .15s cubic-bezier(.2,1.4,.4,1); }
 .curtain .cm img { display: block; height: clamp(110px, 24vw, 220px); width: auto; margin: 0 auto; filter: drop-shadow(0 6px 24px rgba(0,0,0,.55)); }
-.curtain.cover { visibility: visible; transform: none; transition: transform .62s cubic-bezier(.76,0,.24,1); }
-.curtain.cover .cm { opacity: 1; transform: none; }
-.curtain.leave { visibility: visible; transform: translateY(-101%); transition: transform .7s cubic-bezier(.76,0,.24,1); }
-.curtain.leave .cm { opacity: 0; transition: opacity .2s; }
+.curtain.cover { visibility: visible; transform: none; transition: transform .42s cubic-bezier(.65,0,.35,1); }
+.curtain.cover .cm { opacity: .88; transform: none; }
+.curtain.leave { visibility: visible; transform: translateY(-101%); transition: transform .52s cubic-bezier(.22,1,.36,1); }
+.curtain.leave .cm { opacity: 0; transition: opacity .18s; }
 
 @media (max-width: 720px) {
   .fact { top: auto; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: none; width: calc(100% - 76px); right: 14px; max-height: 58svh; overflow-y: hidden; padding: 14px 12px 10px; border-radius: 12px; background: linear-gradient(180deg, rgba(6,9,5,.72) 0%, rgba(6,9,5,.90) 100%); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 4px rgba(0,0,0,.6); }
@@ -488,7 +495,7 @@ body.preloading .corner { opacity: 0; }
 
 <div id="app" dir="rtl" lang="ar">
 <div class="preloader" id="preloader" aria-hidden="true"><div class="pre-box"><img class="pre-logo" src="img-front/logo.png" alt="" width="211" height="173"><div class="pre-bar"><i id="preBar"></i></div><span class="pre-pct" id="prePct">0%</span></div></div>
-<div class="progress" id="progress"></div>
+<div class="progress" id="progress"><i class="pfill" id="progFill"></i><i class="phead" id="progHead"></i></div>
 <i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i>
 
 <header class="hdr">
@@ -780,9 +787,8 @@ body.preloading .corner { opacity: 0; }
 </section>
 </main>
 <footer class="foot"><a href="https://wa.me/201229022333" target="_blank" rel="noopener noreferrer">واتساب</a><a href="#top">فيسبوك</a><a href="#top">سياسة الخصوصية</a><a href="#top">الشروط والأحكام</a><span>&copy; 2026 مصر الدولية</span>
-  <div class="loopcue" id="loopcue" aria-hidden="true"><span><i class="ar">&#8595;</i> مرّر للأسفل مرة أخرى للعودة إلى البداية</span><div class="bar"><i></i></div></div>
 </footer>
-<div class="curtain" id="curtain" aria-hidden="true"><div class="cm"><img src="img-front/logo.png" alt="" width="211" height="173"></div></div>
+<div class="loop-tail" id="loopTail" aria-hidden="true"></div>
 </div>
 
 <script>
@@ -9228,7 +9234,7 @@ body.preloading .corner { opacity: 0; }
   var tint = $('tint'), burst = $('burst'), glow = $('glow'), hud = $('hud'), facts = $('facts'), slogan = $('slogan');
   var shade = $('shade'), discTop = $('discTop'), discBot = $('discBot'), conicGlow = $('conicGlow'), journey = $('journey'), hintEl = document.querySelector('.hint');
   var conicRot = 0;
-  var progressEl = $('progress'), sl1El = $('sl1'), sl2El = $('sl2'), stageEl = $('stage');
+  var progressEl = $('progress'), progFillEl = $('progFill'), progHeadEl = $('progHead'), sl1El = $('sl1'), sl2El = $('sl2'), stageEl = $('stage');
   var factEls = [].slice.call(document.querySelectorAll('.fact'));
   var railBtns = [].slice.call(document.querySelectorAll('#rail button'));
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
@@ -9367,7 +9373,7 @@ body.preloading .corner { opacity: 0; }
   var smooth = function (a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   var wrapD = function (x) { return ((((x + n / 2) % n) + n) % n) - n / 2; };
   // infinite carousel: always take the shortest way round the ring
-  function heroOn() { return p < 0.12 || p > 0.82; }
+  function heroOn() { return p < 0.12; }
   function go(i) { var cur = Math.round(target); target = cur + wrapD(i - cur); lastInt = performance.now(); preloadWindow(Math.round(target)); }
   function step(dir) { target = Math.round(target) + dir; lastInt = performance.now(); preloadWindow(Math.round(target)); }
 
@@ -9450,18 +9456,28 @@ body.preloading .corner { opacity: 0; }
     }
     var span = Math.max(1, journeyHeight - vh);
     p = Math.min(1, Math.max(0, (sy - journeyTop) / span));
-    progressEl.style.transform = 'scaleX(' + Math.min(1, sy / docScrollMax) + ')';
+    var docRatio = Math.min(1, Math.max(0, sy / Math.max(1, docScrollMax)));
+    if (progFillEl) progFillEl.style.transform = 'scaleX(' + docRatio.toFixed(4) + ')';
+    if (progHeadEl) progHeadEl.style.transform = 'translate3d(' + (docRatio * vw).toFixed(1) + 'px,0,0)';
 
     // Record history entry once if user scrolled down into product details or lower sections
     if (p > 0.14 && !inDetailsHistory && !handlingPop && !looping && !autoScroll) {
       enterDetailsHistory('product-' + P[active >= 0 ? active : 0].k);
     }
 
-    // Pause heavy stage calculations when user has scrolled past the sticky stage (FAQ / Map / Footer)
-    if (sy >= journeyTop + journeyHeight) {
-      if (pull > 0 && now - pullT > 700) setPull(pull - 0.03);
-      requestAnimationFrame(frame);
-      return;
+    // Ciao Energy seamless infinite loop: keep fixed stage alive behind translucent FAQ/Footer,
+    // quietly spreading Hero S-wave + pedestals back into place, and wrap 100% -> 0% invisibly once Footer exits!
+    var pastJourney = sy >= journeyTop + journeyHeight - 2;
+    stageEl.style.pointerEvents = pastJourney ? 'none' : 'auto';
+    var tailStart = Math.max(journeyTop + journeyHeight, docScrollMax - vh);
+    var tailP = pastJourney ? Math.min(1, Math.max(0, (sy - tailStart) / Math.max(1, vh))) : 0;
+    if (!looping && !scrollAnim.active && docScrollMax > vh && sy >= docScrollMax - 4) {
+      scrollTo(0, 1);
+      sy = 1;
+      p = 0;
+      pastJourney = false;
+      tailP = 0;
+      stageEl.style.pointerEvents = 'auto';
     }
 
     var dt = Math.min(0.05, Math.max(0.001, (now - lastFrameT) / 1000));
@@ -9484,7 +9500,11 @@ body.preloading .corner { opacity: 0; }
     }
 
     var s1 = smooth(0.07, 0.15, p), s2 = smooth(0.64, 0.72, p), s4 = smooth(0.80, 0.90, p);
-    var wH = 1 - s1 + s4, wSp = s1 - s2, wSl = s2 - s4, wSt = 0; // hero layout returns at the end of the journey
+    var backToHero = pastJourney ? smooth(journeyTop + journeyHeight, journeyTop + journeyHeight + vh * 0.85, sy) : 0;
+    var wH = (1 - s1) * (1 - backToHero) + backToHero;
+    var wSp = (s1 - s2) * (1 - backToHero);
+    var wSl = (s2 - s4) * (1 - backToHero);
+    var wSt = s4 * (1 - backToHero);
     var idx = ((Math.round(pos) % n) + n) % n;
     setActive(idx);
     // Lazy-load active product's back cover just before entering details panels
@@ -9536,9 +9556,11 @@ body.preloading .corner { opacity: 0; }
       var isA = i === idx ? 1 : 0;
       var dH = wrapD(i - pos + drift);
       var absDH = Math.abs(dH);
-      // Visibility culling: desktop renders full 7-9 item S-wave ribbon, mobile renders 5-item wave
+      // Visibility culling: Hero S-wave OR dense diagonal Packshot parade (11-13 desktop / 7 mobile)
       var visLim = mob ? 2.85 : 4.25;
-      var isVis = isA || (wH > 0.001 && absDH < visLim);
+      var pLim = mob ? 3.8 : 6.8;
+      var dRaw0 = wrapD(i - pos), ad0 = Math.abs(dRaw0);
+      var isVis = isA || (wH > 0.001 && absDH < visLim) || (wSt > 0.001 && ad0 < pLim);
       var el = cans[i];
       if (!isVis) {
         if (!canHidden[i]) {
@@ -9584,16 +9606,21 @@ body.preloading .corner { opacity: 0; }
       // slogan
       var lx = isA ? 0 : -dRaw * vw * 0.34, ly = isA ? vh * 0.02 + bob * 0.4 : 0;
       var lr = isA ? 0 : -6, ls = isA ? spotS * 0.8 : 1, lo = isA ? 1 : 0;
-      // parade
-      var tx = -dRaw * vw * 0.175, ty = dRaw * vh * 0.1, tr = -4 - dRaw * 1.5;
-      var ts = 1.3 * (vh / 768) * (W / 112) * (mob ? 0.62 : 1), tb = 0.4 + 0.6 * a;
+      // Ciao Energy diagonal Packshot parade: tight shoulder-to-shoulder staircase rising bottom-left -> top-right
+      var pu = -dRaw;
+      var tx = pu * vw * (mob ? 0.19 : 0.088);
+      var ty = -pu * vh * (mob ? 0.075 : 0.068);
+      var tr = -10 + pu * 2.2;
+      var ts = (mob ? 0.72 : 0.96) * (1 - Math.min(ad, 6) * 0.032);
+      var tb = 0.34 + 0.66 * Math.max(0, 1 - ad * 0.18);
+      var tEf = 1 - smooth(pLim - 1.2, pLim - 0.05, ad);
 
       var x = wH * hx + wSp * sx + wSl * lx + wSt * tx;
       var y = wH * hy + wSp * sy + wSl * ly + wSt * ty;
       var rot = wH * hr + wSp * sr + wSl * lr + wSt * tr;
       var sc = wH * hs + wSp * ss + wSl * ls + wSt * ts;
       var br = wH * hb + wSp * 1 + wSl * 1 + wSt * tb;
-      var op = wH * ef + wSp * so + wSl * lo + wSt;
+      var op = wH * ef + wSp * so + wSl * lo + wSt * tEf;
       var rot3d = (wH > 0.15 && !isA && Math.abs(hRotY) > 0.3) ? ' perspective(1100px) rotateY(' + hRotY.toFixed(2) + 'deg)' : '';
       var tf = 'translate3d(' + x.toFixed(1) + 'px,' + (y + cy).toFixed(1) + 'px,0)' + rot3d + ' rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
       var os = op.toFixed(3), fs = 'brightness(' + br.toFixed(3) + ')' + (isA && wH > 0.5 ? ' drop-shadow(0 0 26px ' + f.c + '77)' : '');
@@ -9621,14 +9648,15 @@ body.preloading .corner { opacity: 0; }
     shade.style.setProperty('--rx', Math.max(R[2] * cw0 * zs * 1.7, vw * (mob ? 0.3 : 0.12)).toFixed(1) + 'px');
     shade.style.setProperty('--ry', Math.max(R[3] * ch0 * zs * 1.9, vh * 0.2).toFixed(1) + 'px');
     hintEl.style.opacity = p < 0.5 ? '' : '0';
-    hud.style.opacity = wH.toFixed(3);
-    hud.style.visibility = wH < 0.02 ? 'hidden' : 'visible';
+    var hudOp = pastJourney ? smooth(0.45, 0.92, tailP) : wH;
+    hud.style.opacity = hudOp.toFixed(3);
+    hud.style.visibility = hudOp < 0.02 ? 'hidden' : 'visible';
     // 3D-perspective metallic pedestals: power4.out entrance (top descends, bottom rises) + scroll retraction
     var baseU = reduce ? 1 : Math.min(1, Math.max(0, (t - 0.06) / 1.65));
     var baseIn = 1 - Math.pow(1 - baseU, 4);
-    var baseRetract = 1 - Math.min(1, wH + wSt * 0.9);
+    var baseRetract = 1 - Math.min(1, wH);
     var baseOffset = Math.min(1.35, (1 - baseIn) + baseRetract);
-    var baseOp = Math.min(1, baseIn * 1.45) * Math.min(1, wH + wSt * 0.9);
+    var baseOp = Math.min(1, baseIn * 1.45) * Math.min(1, wH);
     discTop.style.transform = 'translate3d(-50%,' + (-baseOffset * 135).toFixed(2) + '%,0)';
     discTop.style.opacity = baseOp.toFixed(3);
     discBot.style.transform = 'translate3d(-50%,' + (baseOffset * 120).toFixed(2) + '%,0)';
@@ -9642,15 +9670,16 @@ body.preloading .corner { opacity: 0; }
     if (tapHintEl) {
       var showSpecHint = wSp > 0.5 && factIdx >= 0;
       var showSloganHint = wSl > 0.45;
-      tapHintEl.style.opacity = (showSpecHint || showSloganHint) ? '0.82' : '0';
-      var wantTxt = showSloganHint ? 'اضغط للعودة للمنتجات أو مرّر' : 'اضغط أو مرّر للتالي';
+      var showPackHint = wSt > 0.5;
+      tapHintEl.style.opacity = (showSpecHint || showSloganHint || showPackHint) ? '0.82' : '0';
+      var wantTxt = showPackHint ? 'اضغط أو مرّر لباقي الموقع' : 'اضغط أو مرّر للتالي';
       if (tapHintEl.textContent !== wantTxt) tapHintEl.textContent = wantTxt;
     }
     slogan.style.opacity = wSl.toFixed(3);
     var sp = smooth(0.66, 0.8, p);
-    sl1El.style.transform = 'translateX(' + ((1 - sp) * 26).toFixed(1) + 'vw)';
-    sl2El.style.transform = 'translateX(' + ((1 - sp) * -26).toFixed(1) + 'vw)';
-    if (pull > 0 && now - pullT > 700) setPull(pull - 0.03);
+    var slY = ((sp - 0.5) * 9).toFixed(2);
+    sl1El.style.transform = 'translate3d(' + ((1 - sp) * 26).toFixed(1) + 'vw,' + slY + 'vh,0)';
+    sl2El.style.transform = 'translate3d(' + ((1 - sp) * -26).toFixed(1) + 'vw,' + slY + 'vh,0)';
     requestAnimationFrame(frame);
   }
 
@@ -9844,7 +9873,7 @@ body.preloading .corner { opacity: 0; }
   // Tap-to-Advance anywhere on stage: works on the pack, on the bottom .fact specs card, AND on the Slogan screen (returns to Hero)
   stageEl.addEventListener('click', function (e) {
     if (looping || performance.now() - clickBlock <= 260) return;
-    if (p < 0.12 || p > 0.82) return;
+    if (p < 0.12 || p > 0.98) return;
     if (G && G.cardMoved) return;
     if (window.getSelection && window.getSelection().toString()) return;
     if (e.target && e.target.closest && e.target.closest('button, a, .rail')) return;
@@ -9875,44 +9904,7 @@ body.preloading .corner { opacity: 0; }
     }
   });
 
-  // scrolled past the very bottom -> the hero comes back round, like the original site
-  var cue = $('loopcue'), curtain = $('curtain'), pull = 0, pullT = 0;
-  var atBottom = function () { return scrollY + innerHeight >= document.documentElement.scrollHeight - 3; };
-  function setPull(v) { pull = Math.max(0, Math.min(1, v)); cue.style.setProperty('--pull', pull); }
-  function nudge(amount) {
-    if (looping || autoScroll || !atBottom()) return;
-    pullT = performance.now(); setPull(pull + amount);
-    if (pull >= 1) loopToTop();
-  }
-  function loopToTop() {
-    looping = true; setPull(0); autoScroll = false;
-    var cr = curtain.classList;
-    if (reduce) { scrollTo(0, 0); looping = false; return; }
-    root.style.overflow = 'hidden';
-    cr.remove('leave'); cr.add('cover');
-    setTimeout(function () {
-      scrollTo(0, 0);
-      var cur = Math.round(target); target = cur + wrapD(0 - cur); pos = target; // back to the first product
-      var now = performance.now(); t0 = now + 380; lastInt = now; // replay the drop-in intro behind the curtain
-      cr.remove('cover'); cr.add('leave');
-    }, 720);
-    setTimeout(function () {
-      cr.remove('leave'); root.style.overflow = ''; looping = false;
-    }, 1500);
-  }
-  addEventListener('wheel', function (e) { if (e.deltaY > 0 && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) nudge(Math.min(e.deltaY, 120) / 320); }, { passive: true });
-  addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') nudge(0.5);
-  });
-  var ty0 = null;
-  addEventListener('touchstart', function (e) { ty0 = (atBottom() && e.touches.length === 1) ? e.touches[0].clientY : null; }, { passive: true });
-  addEventListener('touchmove', function (e) {
-    if (ty0 === null || looping) return;
-    if (!atBottom()) { ty0 = null; return; }
-    var dy = ty0 - e.touches[0].clientY;
-    if (dy > 0) { pullT = performance.now(); setPull(dy / 150); if (pull >= 1) { ty0 = null; loopToTop(); } }
-  }, { passive: true });
-  addEventListener('touchend', function () { ty0 = null; }, { passive: true });
+  // Seamless infinite loop is handled invisibly by #loopTail inside frame(now) — zero curtain!
 
   var menu = $('menu'), mb = $('menuBtn');
   function toggleMenu(open) { menu.classList.toggle('open', open); mb.setAttribute('aria-expanded', open); }
@@ -9942,7 +9934,7 @@ body.preloading .corner { opacity: 0; }
   var list = $('faqList');
   Q.forEach(function (q, i) {
     var it = document.createElement('div'); it.className = 'faq-item';
-    it.innerHTML = '<button type="button" id="q' + i + '" aria-expanded="false" aria-controls="a' + i + '"><span>' + q[0] + '</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6.500l6 6 6-6"/></svg></button><div class="ans" id="a' + i + '" role="region" aria-labelledby="q' + i + '"><div><p>' + q[1] + '</p></div></div>';
+    it.innerHTML = '<button type="button" id="q' + i + '" aria-expanded="false" aria-controls="a' + i + '"><span>' + q[0] + '</span><svg viewBox="0 0 24 14" aria-hidden="true"><circle cx="4" cy="3" r="1.55" opacity=".42"/><circle cx="8" cy="7" r="1.55" opacity=".72"/><circle cx="12" cy="11" r="1.7" opacity="1"/><circle cx="16" cy="7" r="1.55" opacity=".72"/><circle cx="20" cy="3" r="1.55" opacity=".42"/></svg></button><div class="ans" id="a' + i + '" role="region" aria-labelledby="q' + i + '"><div><p>' + q[1] + '</p></div></div>';
     it.firstChild.addEventListener('click', function () {
       var open = it.classList.contains('open');
       list.querySelectorAll('.faq-item').forEach(function (o) { o.classList.remove('open'); o.firstChild.setAttribute('aria-expanded', 'false'); });
