@@ -429,7 +429,7 @@ body.preloading .corner { opacity: 0; }
 .fact.on .specs > div:nth-child(4) { transition-delay: .09s; }
 .fact.on .specs > div:nth-child(5) { transition-delay: .11s; }
 .fact.on .specs > div:nth-child(6) { transition-delay: .13s; }
-.tap-hint { position: absolute; left: 34%; bottom: 26px; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgba(10,14,12,.58); border: 1px solid rgba(255,255,255,.16); color: rgba(255,255,255,.78); font-size: 12px; pointer-events: none; direction: rtl; white-space: nowrap; transition: opacity .35s ease; }
+.tap-hint { position: absolute; z-index: 4; left: 34%; bottom: 26px; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgba(10,14,12,.58); border: 1px solid rgba(255,255,255,.16); color: rgba(255,255,255,.78); font-size: 12px; pointer-events: none; opacity: 0; direction: rtl; white-space: nowrap; transition: opacity .35s ease; }
 @media (max-width: 720px) { .tap-hint { left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); bottom: auto; font-size: 11px; padding: 4px 12px; } }
 
 /* 4. Micro-Interactions: Staggered Dot Pulse (Arrows & Menu), Kinetic CTA Flip, Glowing Rail Dots */
@@ -707,8 +707,8 @@ body.preloading .corner { opacity: 0; }
       <div class="hud-side r" aria-hidden="true"><i></i><b>A</b><i></i><b>3</b><i></i></div>
       <div class="hint"><span class="scroll-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>مرّر للأسفل لاكتشاف المنتج</span></div>
     </div>
+    <div class="tap-hint" id="tapHint" aria-hidden="true">اضغط أو مرّر للتالي</div>
     <div class="facts" id="facts">
-      <div class="tap-hint" id="tapHint" aria-hidden="true">اضغط على العبوة أو مرّر للتالي</div>
       <article class="fact" data-i="0"></article>
       <article class="fact" data-i="1"></article>
       <article class="fact" data-i="2"></article>
@@ -9263,7 +9263,7 @@ body.preloading .corner { opacity: 0; }
     el.addEventListener('click', function (e) {
       if (looping || performance.now() - clickBlock <= 260) return;
       if (heroOn()) { openProduct(i); }
-      else if (i === active && p >= 0.12 && p < 0.72) { e.stopPropagation(); pageStep(1, true); }
+      else if (i === active && p >= 0.12 && p <= 0.82) { e.stopPropagation(); pageStep(1, true); }
     });
     cansEl.appendChild(el);
     return el;
@@ -9511,17 +9511,20 @@ body.preloading .corner { opacity: 0; }
     // Step 0: big full-pack view with NO spotlight shade; Steps 1+: spotlight turns on while clamping pack width so label text NEVER clips left/right
     var spotOn = smooth(0.2, 0.85, rf);
     var zsFull = Math.min((mob ? vw * 0.88 : vw * 0.44) / cw0, (mob ? vh * 0.64 : vh * 0.82) / ch0);
-    var safeLw = Math.max(fa.lw || 0.8, 0.82);
-    var maxPackW = (mob ? vw * 0.94 : vw * 0.46) / cw0;
-    var zsSpec = Math.min(maxPackW, (mob ? vw * 0.88 : Math.min(vw * 0.46, vh * 0.92)) / (safeLw * cw0), (mob ? 1.35 : 1.45) * vh / ch0);
+    // Detect angled gusset pouches / sacks (e.g. Fulvo, Zinc, Iron Chelate, Humo Gold, 25kg sacks) and zoom ~30% closer onto their text face
+    var isSack = (fa.ar >= 0.48 && fa.ar <= 0.74 && fa.imgBack && fa.lcBack && fa.lcBack[0] >= 0.58) || /شيكارة/.test(fa.sub || '');
+    var sackBoost = isSack ? 1.30 : 1.0;
+    var safeLw = isSack ? Math.max(fa.lw || 0.65, 0.62) : Math.max(fa.lw || 0.8, 0.82);
+    var maxPackW = (mob ? vw * 0.94 * sackBoost : vw * 0.46 * sackBoost) / cw0;
+    var zsSpec = Math.min(maxPackW, (mob ? vw * 0.88 * (isSack ? 1.06 : 1) : Math.min(vw * 0.46 * sackBoost, vh * 0.92 * sackBoost)) / (safeLw * cw0), (mob ? 1.35 * sackBoost : 1.45 * sackBoost) * vh / ch0);
     var zs = zsFull + (zsSpec - zsFull) * spotOn;
     var Fx = mob ? vw * 0.5 : vw * 0.34;
     var Fy = mob ? vh * (0.40 - 0.08 * spotOn) : vh * 0.5;
     var ia = Math.min(maxFact, Math.floor(rf)), ib = Math.min(maxFact, ia + 1), fr = Math.min(1, rf - ia), ra = fa.reg[ia], rb = fa.reg[ib];
     var R = [0, 1, 2, 3].map(function (j) { return ra[j] + (rb[j] - ra[j]) * fr; });
     var curLc = (fa.imgBack && fa.lcBack && rf > 0.5) ? fa.lcBack : fa.lc;
-    // Keep pack horizontally centered (0.5) with gentle bias so left/right edges of wide back labels never clip off-screen
-    var cu = 0.5 + (curLc[0] - 0.5) * 0.25 * spotOn;
+    // Center angled sacks on their printed text face (0.85 bias) while keeping wide flat bottles safely centered (0.25 bias)
+    var cu = 0.5 + (curLc[0] - 0.5) * (isSack ? 0.85 : 0.25) * spotOn;
     var cv = 0.5 + (R[1] - 0.5) * 0.72 * spotOn;
     var rr = rotA * Math.PI / 180, co = Math.cos(rr), si = Math.sin(rr);
     var off = function (u, v) { var ax = (u - 0.5) * cw0 * zs, ay = (v - 0.5) * ch0 * zs; return [ax * co - ay * si, ax * si + ay * co]; };
@@ -9636,7 +9639,13 @@ body.preloading .corner { opacity: 0; }
     if (conicGlow) conicGlow.style.opacity = ((mob ? 0.22 : 0.28) * wH + 0.14 * wSp).toFixed(3);
     facts.style.opacity = Math.min(1, wSp * 1.2).toFixed(3);
     facts.style.visibility = wSp < 0.04 ? 'hidden' : 'visible';
-    if (tapHintEl) tapHintEl.style.opacity = (wSp > 0.5 && factIdx >= 0 && factIdx < maxFact) ? '0.82' : '0';
+    if (tapHintEl) {
+      var showSpecHint = wSp > 0.5 && factIdx >= 0;
+      var showSloganHint = wSl > 0.45;
+      tapHintEl.style.opacity = (showSpecHint || showSloganHint) ? '0.82' : '0';
+      var wantTxt = showSloganHint ? 'اضغط للعودة للمنتجات أو مرّر' : 'اضغط أو مرّر للتالي';
+      if (tapHintEl.textContent !== wantTxt) tapHintEl.textContent = wantTxt;
+    }
     slogan.style.opacity = wSl.toFixed(3);
     var sp = smooth(0.66, 0.8, p);
     sl1El.style.transform = 'translateX(' + ((1 - sp) * 26).toFixed(1) + 'vw)';
@@ -9832,11 +9841,13 @@ body.preloading .corner { opacity: 0; }
   addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.isPrimary) gMove(e.clientX, e.clientY, null); }, { passive: true, capture: true });
   addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') gEnd(); }, { passive: true, capture: true });
   addEventListener('pointercancel', function (e) { if (e.pointerType === 'touch') gEnd(); }, { passive: true, capture: true });
-  // Tap-to-Advance on open stage area while viewing product details (mirrors tapping the product)
+  // Tap-to-Advance anywhere on stage: works on the pack, on the bottom .fact specs card, AND on the Slogan screen (returns to Hero)
   stageEl.addEventListener('click', function (e) {
     if (looping || performance.now() - clickBlock <= 260) return;
-    if (p < 0.12 || p >= 0.72) return;
-    if (e.target && e.target.closest && e.target.closest('button, a, .rail, .fact')) return;
+    if (p < 0.12 || p > 0.82) return;
+    if (G && G.cardMoved) return;
+    if (window.getSelection && window.getSelection().toString()) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, .rail')) return;
     pageStep(1, true);
   });
   function openProduct(i) {
