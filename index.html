@@ -404,8 +404,8 @@ a { color: inherit; }
 body.preloading .hdr { opacity: 0; transform: translateY(-14px); }
 body.preloading .corner { opacity: 0; }
 
-/* 5. Rotating Conic Ambient Studio Glow */
-.conic-glow { position: absolute; left: 50%; top: 50%; width: max(115vw, 115vh); height: max(115vw, 115vh); pointer-events: none; z-index: 0; opacity: .28; mix-blend-mode: screen; filter: blur(68px); transform: translate3d(-50%, -50%, 0) rotate(0deg); transition: transform .9s cubic-bezier(.4, 0, .2, 1), opacity .5s ease; background: conic-gradient(from 15deg at 50% 50%, color-mix(in srgb, var(--fc) 82%, transparent) 0deg, transparent 78deg, color-mix(in srgb, var(--fc) 50%, #fff 14%) 160deg, transparent 245deg, color-mix(in srgb, var(--fc) 68%, transparent) 320deg, color-mix(in srgb, var(--fc) 82%, transparent) 360deg); }
+/* 5. Ultra-light Rotating Conic Ambient Studio Glow (zero GPU blur filter = 60fps on mobile) */
+.conic-glow { position: absolute; left: 50%; top: 50%; width: 92vmin; height: 92vmin; border-radius: 50%; pointer-events: none; z-index: 0; opacity: .24; transform: translate3d(-50%, -50%, 0) rotate(0deg); transition: transform .7s cubic-bezier(.22, 1, .36, 1), opacity .4s ease; -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.55) 38%, transparent 70%); mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.55) 38%, transparent 70%); background: conic-gradient(from 15deg at 50% 50%, color-mix(in srgb, var(--fc) 72%, transparent) 0deg, transparent 85deg, color-mix(in srgb, var(--fc) 44%, #fff 10%) 165deg, transparent 255deg, color-mix(in srgb, var(--fc) 62%, transparent) 325deg, color-mix(in srgb, var(--fc) 72%, transparent) 360deg); }
 
 /* 3. Masked Line-by-Line Text Reveal (Product Name & Facts) */
 .flavname { overflow: hidden; padding-top: 4px; }
@@ -448,7 +448,7 @@ body.preloading .corner { opacity: 0; }
 .cta:hover .cta-t2 { transform: translateY(0); }
 
 .rail { gap: 22px; }
-.rail button { position: relative; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.rail button { position: relative; background: rgba(10,14,12,.58); }
 .rail button:not(:last-child)::after { content: ""; position: absolute; left: 50%; top: calc(100% + 9px); width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.32); transform: translateX(-50%); pointer-events: none; }
 .rail button.on { box-shadow: 0 0 22px color-mix(in srgb, var(--fc) 78%, transparent), 0 0 0 3px color-mix(in srgb, var(--fc) 28%, transparent); }
 
@@ -470,7 +470,7 @@ body.preloading .corner { opacity: 0; }
   .rail { gap: 16px; }
   .rail button:not(:last-child)::after { top: calc(100% + 6.5px); }
   .hint { display: flex; bottom: 1.5vh; font-size: 11px; }
-  .conic-glow { opacity: .22; filter: blur(48px); }
+  .conic-glow { opacity: .2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .flavname.snap span, .flavname.snap small, .loopcue .ar, .pre-logo, .arrow:hover svg circle, .menu-btn:hover svg rect, .scroll-dots i { animation: none !important; }
@@ -560,12 +560,13 @@ body.preloading .corner { opacity: 0; }
             <stop offset="60%" stop-color="#111517" stop-opacity="0.92"/>
             <stop offset="100%" stop-color="#030405" stop-opacity="1"/>
           </radialGradient>
-          <filter id="tSoftGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="8"/>
-          </filter>
+          <radialGradient id="tSoftGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </radialGradient>
         </defs>
         <!-- Ambient product-color bounce behind top fixture -->
-        <ellipse class="ped-tint" cx="210" cy="86" rx="145" ry="26" opacity="0.16" filter="url(#tSoftGlow)"/>
+        <ellipse class="ped-tint" cx="210" cy="86" rx="160" ry="30" opacity="0.12"/>
         <!-- Upper cylindrical ceiling housing (smooth alpha fade upward, zero hard box edge) -->
         <path d="M54 8 H366 V68 C366 85 296 98 210 98 C124 98 54 85 54 68 Z" fill="url(#tBodyGrad)" mask="url(#tTopFadeMask)"/>
         <!-- Step 1: Outer beveled metallic flange -->
@@ -641,26 +642,24 @@ body.preloading .corner { opacity: 0; }
           <mask id="bReflMask">
             <rect x="0" y="114" width="440" height="106" fill="url(#bReflFade)"/>
           </mask>
-          <filter id="bReflBlur" x="-15%" y="-15%" width="130%" height="130%">
-            <feGaussianBlur stdDeviation="3.5"/>
-          </filter>
-          <filter id="bGlowBlur" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="12"/>
-          </filter>
+          <radialGradient id="bAmbGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </radialGradient>
           <radialGradient id="bFloorShadow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#000" stop-opacity="0.85"/>
             <stop offset="68%" stop-color="#000" stop-opacity="0.45"/>
             <stop offset="100%" stop-color="#000" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <!-- Glossy floor mirror reflection (tinted with active product color) -->
-        <g mask="url(#bReflMask)" filter="url(#bReflBlur)">
-          <path d="M52 132 C52 120 124 114 220 114 C316 114 388 120 388 132 L396 218 H44 Z" fill="#182225" opacity="0.82"/>
-          <path class="ped-tint" d="M56 132 C56 121 126 115 220 115 C314 115 384 121 384 132 L392 218 H48 Z" opacity="0.46"/>
-          <ellipse class="ped-tint" cx="220" cy="146" rx="154" ry="26" opacity="0.34"/>
+        <!-- Glossy floor mirror reflection (zero-blur mask fade = 60fps on mobile) -->
+        <g mask="url(#bReflMask)">
+          <path d="M52 132 C52 120 124 114 220 114 C316 114 388 120 388 132 L396 218 H44 Z" fill="#182225" opacity="0.78"/>
+          <path class="ped-tint" d="M56 132 C56 121 126 115 220 115 C314 115 384 121 384 132 L392 218 H48 Z" opacity="0.44"/>
+          <ellipse class="ped-tint" cx="220" cy="146" rx="154" ry="26" opacity="0.28"/>
         </g>
         <!-- Ambient color glow under/around plinth -->
-        <ellipse class="ped-tint" cx="220" cy="108" rx="182" ry="38" opacity="0.28" filter="url(#bGlowBlur)"/>
+        <ellipse class="ped-tint" cx="220" cy="108" rx="188" ry="40" opacity="0.16"/>
         <!-- Contact shadow on glossy floor -->
         <ellipse cx="220" cy="120" rx="166" ry="26" fill="url(#bFloorShadow)"/>
         <!-- Sculpted 3D plinth lower cylindrical wall -->
@@ -9661,12 +9660,11 @@ body.preloading .corner { opacity: 0; }
     (function tick(now) {
       if (!autoScroll || myId !== scrollAnimId) { if (myId === scrollAnimId) { openingProduct = false; if (onDone) onDone(); } return; }
       var k = Math.min(1, (now - st) / dur);
-      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      var e = 1 - Math.pow(1 - k, 3); // easeOutCubic: instant response on frame 1, silky settle
       scrollTo(0, Math.round(y0 + dy * e));
       if (k < 1) requestAnimationFrame(tick); else { autoScroll = false; openingProduct = false; if (onDone) onDone(); }
     })(st);
   }
-  ['wheel', 'touchstart'].forEach(function (ev) { addEventListener(ev, function () { autoScroll = false; openingProduct = false; }, { passive: true }); });
   // 1. Cinematic Preloader controller (0% -> 100% then triggers pedestals & S-wave intro)
   (function initPreloader() {
     var pre = $('preloader'), preBar = $('preBar'), prePct = $('prePct');
@@ -9692,22 +9690,68 @@ body.preloading .corner { opacity: 0; }
     })(pStart);
   })();
 
-  var snapTimer = null;
-  addEventListener('scroll', function () {
-    if (autoScroll || looping || dragging || openingProduct || handlingPop) return;
-    clearTimeout(snapTimer);
-    snapTimer = setTimeout(function () {
-      if (autoScroll || looping || dragging || openingProduct || handlingPop) return;
-      var r = journey.getBoundingClientRect();
-      var span = Math.max(1, r.height - vh);
-      var curP = Math.min(1, Math.max(0, -r.top / span));
-      if (curP > 0.76 && curP < 0.93) {
-        animateScrollTo(Math.round(scrollY + r.top + 0.95 * span), 320);
-      } else if (curP > 0.015 && curP < 0.105) {
-        animateScrollTo(Math.max(0, Math.round(scrollY + r.top)), 300);
-      }
-    }, 140);
+  // Instant One-Scroll (Desktop) & One-Swipe (Mobile) Station Pager inside .journey
+  function getStations() {
+    var nf = P[active >= 0 ? active : 0].reg.length;
+    var st = [0];
+    for (var k = 0; k < nf; k++) st.push(0.15 + (k + 0.5) / nf * 0.49);
+    st.push(0.75, 0.95);
+    return st;
+  }
+  var pageLockUntil = 0;
+  function pageStep(dir) {
+    var now = performance.now();
+    if (now < pageLockUntil) return true;
+    var r = journey.getBoundingClientRect();
+    var span = Math.max(1, r.height - vh);
+    var curP = -r.top / span;
+    if (curP < -0.02 || curP > 0.98) return false;
+    if (curP >= 0.92 && dir > 0) return false; // let user scroll naturally into FAQ/Map
+    if (curP <= 0.015 && dir < 0) return false;
+    var stations = getStations(), curIdx = 0, bestD = 9;
+    for (var i = 0; i < stations.length; i++) {
+      var dd = Math.abs(stations[i] - curP);
+      if (dd < bestD) { bestD = dd; curIdx = i; }
+    }
+    var nextIdx = Math.max(0, Math.min(stations.length - 1, curIdx + dir));
+    if (nextIdx === curIdx) return false;
+    var dur = (curIdx === 0 || nextIdx === 0) ? 500 : 420;
+    pageLockUntil = now + dur + 30;
+    animateScrollTo(Math.max(0, Math.round(scrollY + r.top + stations[nextIdx] * span)), dur);
+    return true;
+  }
+  // Desktop: single wheel tick immediately glides to next/prev station
+  addEventListener('wheel', function (e) {
+    if (reduce || looping || dragging || openingProduct || handlingPop) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 4) return;
+    if (e.target && e.target.closest && e.target.closest('.fact.on') && e.target.closest('.fact.on').scrollHeight > e.target.closest('.fact.on').clientHeight + 4) return;
+    if (pageStep(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+  }, { passive: false });
+  // Mobile: any vertical swipe (short or long) immediately glides to next/prev station
+  var vTouch = null;
+  stageEl.addEventListener('touchstart', function (e) {
+    if (reduce || looping || openingProduct || handlingPop || e.touches.length !== 1) return;
+    var t0t = e.touches[0];
+    vTouch = { x: t0t.clientX, y: t0t.clientY, fired: false, axis: 0 };
   }, { passive: true });
+  stageEl.addEventListener('touchmove', function (e) {
+    if (!vTouch || e.touches.length !== 1) return;
+    var t1t = e.touches[0], dx = t1t.clientX - vTouch.x, dy = t1t.clientY - vTouch.y;
+    if (vTouch.axis === 0 && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      vTouch.axis = Math.abs(dy) > Math.abs(dx) ? 2 : 1;
+    }
+    if (vTouch.axis !== 2) return;
+    var r = journey.getBoundingClientRect(), span = Math.max(1, r.height - vh), curP = -r.top / span;
+    var dir = dy < 0 ? 1 : -1;
+    if ((curP >= 0.92 && dir > 0) || (curP <= 0.015 && dir < 0) || curP > 0.98) return;
+    e.preventDefault();
+    if (!vTouch.fired && Math.abs(dy) > 22) {
+      vTouch.fired = true;
+      pageStep(dir);
+    }
+  }, { passive: false });
+  stageEl.addEventListener('touchend', function () { vTouch = null; }, { passive: true });
+  stageEl.addEventListener('touchcancel', function () { vTouch = null; }, { passive: true });
   function openProduct(i) {
     var cur = Math.round(target); go(i);
     loadCanBack(i);
