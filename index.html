@@ -9590,6 +9590,7 @@ body.preloading .corner { opacity: 0; }
     glow.style.opacity = (0.5 * wH + 0.25 * wSt).toFixed(3);
     if (conicGlow) conicGlow.style.opacity = ((mob ? 0.22 : 0.28) * wH + 0.14 * wSp).toFixed(3);
     facts.style.opacity = Math.min(1, wSp * 1.2).toFixed(3);
+    facts.style.visibility = wSp < 0.04 ? 'hidden' : 'visible';
     slogan.style.opacity = wSl.toFixed(3);
     var sp = smooth(0.66, 0.8, p);
     sl1El.style.transform = 'translateX(' + ((1 - sp) * 26).toFixed(1) + 'vw)';
