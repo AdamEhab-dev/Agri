@@ -390,10 +390,97 @@ a { color: inherit; }
   .hint { display: none; }
   .grain { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .flavname.snap span { animation: none; } .loopcue .ar { animation: none; } }
+/* ===== Reference Upgrades (1-6): Preloader, Conic Glow, Masked Text, Micro-Interactions, Telemetry HUD ===== */
+/* 1. Cinematic Preloader + Staged Reveal */
+.preloader { position: fixed; inset: 0; z-index: 120; background: #040605; display: grid; place-items: center; transition: opacity .65s cubic-bezier(.76,0,.24,1), transform .75s cubic-bezier(.76,0,.24,1), visibility 0s .75s; }
+.preloader.done { opacity: 0; transform: translateY(-24px) scale(1.02); visibility: hidden; pointer-events: none; }
+.pre-box { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.pre-logo { height: clamp(74px, 14vw, 118px); width: auto; filter: drop-shadow(0 6px 26px rgba(255,255,255,.14)); animation: prePulse 1.6s ease-in-out infinite; }
+@keyframes prePulse { 0%, 100% { transform: scale(1); opacity: .92; } 50% { transform: scale(1.035); opacity: 1; } }
+.pre-bar { width: min(210px, 52vw); height: 2px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+.pre-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--fc), #fff); box-shadow: 0 0 12px var(--fc); transition: width .08s linear; }
+.pre-pct { font-family: var(--latin); font-size: 13px; letter-spacing: 2px; color: rgba(255,255,255,.72); }
+.hdr, .corner { transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
+body.preloading .hdr { opacity: 0; transform: translateY(-14px); }
+body.preloading .corner { opacity: 0; }
+
+/* 5. Rotating Conic Ambient Studio Glow */
+.conic-glow { position: absolute; left: 50%; top: 50%; width: max(115vw, 115vh); height: max(115vw, 115vh); pointer-events: none; z-index: 0; opacity: .28; mix-blend-mode: screen; filter: blur(68px); transform: translate3d(-50%, -50%, 0) rotate(0deg); transition: transform .9s cubic-bezier(.4, 0, .2, 1), opacity .5s ease; background: conic-gradient(from 15deg at 50% 50%, color-mix(in srgb, var(--fc) 82%, transparent) 0deg, transparent 78deg, color-mix(in srgb, var(--fc) 50%, #fff 14%) 160deg, transparent 245deg, color-mix(in srgb, var(--fc) 68%, transparent) 320deg, color-mix(in srgb, var(--fc) 82%, transparent) 360deg); }
+
+/* 3. Masked Line-by-Line Text Reveal (Product Name & Facts) */
+.flavname { overflow: hidden; padding-top: 4px; }
+.flavname.snap span { animation: maskUp .52s cubic-bezier(.16, 1, .3, 1) both; }
+.flavname.snap small { animation: maskUp .52s .08s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes maskUp { 0% { transform: translateY(108%); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+.fact .chip, .fact h2, .fact p, .fact .tags, .fact .specs > div { opacity: 0; transform: translateY(18px); transition: opacity .48s cubic-bezier(.16,1,.3,1), transform .55s cubic-bezier(.16,1,.3,1); }
+.fact.on .chip { opacity: 1; transform: none; transition-delay: .04s; }
+.fact.on h2 { opacity: 1; transform: none; transition-delay: .10s; }
+.fact.on p { opacity: 1; transform: none; transition-delay: .16s; }
+.fact.on .tags { opacity: 1; transform: none; transition-delay: .22s; }
+.fact.on .specs > div { opacity: 1; transform: none; }
+.fact.on .specs > div:nth-child(1) { transition-delay: .12s; }
+.fact.on .specs > div:nth-child(2) { transition-delay: .17s; }
+.fact.on .specs > div:nth-child(3) { transition-delay: .22s; }
+.fact.on .specs > div:nth-child(4) { transition-delay: .27s; }
+.fact.on .specs > div:nth-child(5) { transition-delay: .32s; }
+.fact.on .specs > div:nth-child(6) { transition-delay: .37s; }
+
+/* 4. Micro-Interactions: Staggered Dot Pulse (Arrows & Menu), Kinetic CTA Flip, Glowing Rail Dots */
+@keyframes dotPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(.48); } }
+.arrow svg circle { transform-box: fill-box; transform-origin: center; }
+.arrow:hover svg circle { animation: dotPulse .82s ease-in-out infinite; }
+.arrow:hover svg circle:nth-child(1) { animation-delay: 0s; }
+.arrow:hover svg circle:nth-child(2) { animation-delay: .08s; }
+.arrow:hover svg circle:nth-child(3) { animation-delay: .16s; }
+.arrow:hover svg circle:nth-child(4) { animation-delay: .24s; }
+.arrow:hover svg circle:nth-child(5) { animation-delay: .32s; }
+.menu-btn svg rect { transform-box: fill-box; transform-origin: center; }
+.menu-btn:hover svg rect { animation: dotPulse .8s ease-in-out infinite; }
+.menu-btn:hover svg rect:nth-child(1) { animation-delay: 0s; }
+.menu-btn:hover svg rect:nth-child(2) { animation-delay: .09s; }
+.menu-btn:hover svg rect:nth-child(3) { animation-delay: .18s; }
+.menu-btn:hover svg rect:nth-child(4) { animation-delay: .27s; }
+
+.cta-wrap { position: relative; display: block; overflow: hidden; line-height: 1.35; }
+.cta-t1, .cta-t2 { display: block; transition: transform .36s cubic-bezier(.22, 1, .36, 1); }
+.cta-t2 { position: absolute; inset: 0; transform: translateY(115%); }
+.cta:hover .cta-t1 { transform: translateY(-115%); }
+.cta:hover .cta-t2 { transform: translateY(0); }
+
+.rail { gap: 22px; }
+.rail button { position: relative; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.rail button:not(:last-child)::after { content: ""; position: absolute; left: 50%; top: calc(100% + 9px); width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.32); transform: translateX(-50%); pointer-events: none; }
+.rail button.on { box-shadow: 0 0 22px color-mix(in srgb, var(--fc) 78%, transparent), 0 0 0 3px color-mix(in srgb, var(--fc) 28%, transparent); }
+
+/* 6. Side Telemetry HUD Frame + Animated Scroll Indicator */
+.hud-side { position: absolute; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 22px; pointer-events: none; opacity: .34; font-family: var(--latin); font-size: 10px; letter-spacing: 2px; color: #fff; }
+.hud-side.l { left: clamp(14px, 2.2vw, 28px); }
+.hud-side.r { right: clamp(14px, 2.2vw, 28px); }
+.hud-side i { display: block; width: 7px; height: 1px; background: rgba(255,255,255,.55); }
+.hud-side b { font-weight: 400; font-size: 9px; opacity: .75; }
+.hint { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.scroll-dots { display: inline-flex; flex-direction: column; gap: 3px; }
+.scroll-dots i { display: block; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: .25; animation: scrollDot 1.4s ease-in-out infinite; }
+.scroll-dots i:nth-child(2) { animation-delay: .2s; }
+.scroll-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes scrollDot { 0%, 100% { opacity: .2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(2px); } }
+@media (max-width: 720px) {
+  .hud-side { opacity: .22; gap: 16px; }
+  .hud-side.l { left: 8px; } .hud-side.r { right: 8px; }
+  .rail { gap: 16px; }
+  .rail button:not(:last-child)::after { top: calc(100% + 6.5px); }
+  .hint { display: flex; bottom: 1.5vh; font-size: 11px; }
+  .conic-glow { opacity: .22; filter: blur(48px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flavname.snap span, .flavname.snap small, .loopcue .ar, .pre-logo, .arrow:hover svg circle, .menu-btn:hover svg rect, .scroll-dots i { animation: none !important; }
+  .preloader { display: none !important; }
+  .fact .chip, .fact h2, .fact p, .fact .tags, .fact .specs > div { opacity: 1; transform: none; transition: none; }
+}
 </style>
 
 <div id="app" dir="rtl" lang="ar">
+<div class="preloader" id="preloader" aria-hidden="true"><div class="pre-box"><img class="pre-logo" src="img-front/logo.png" alt="" width="211" height="173"><div class="pre-bar"><i id="preBar"></i></div><span class="pre-pct" id="prePct">0%</span></div></div>
 <div class="progress" id="progress"></div>
 <i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i>
 
@@ -402,7 +489,7 @@ a { color: inherit; }
   <a class="mark" href="#top" aria-label="مصر الدولية، الصفحة الرئيسية"><img src="img-front/logo.png" alt="مصر الدولية A3" width="211" height="173"></a>
   <div class="right">
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 9 9" aria-hidden="true"><rect width="3" height="3"/><rect x="6" width="3" height="3"/><rect y="6" width="3" height="3"/><rect x="6" y="6" width="3" height="3"/></svg><span>القائمة</span></button>
-    <a class="cta" href="https://wa.me/201229022333" target="_blank" rel="noopener noreferrer">تواصل معنا</a>
+    <a class="cta" href="https://wa.me/201229022333" target="_blank" rel="noopener noreferrer"><span class="cta-wrap"><span class="cta-t1">تواصل معنا</span><span class="cta-t2" aria-hidden="true">تواصل معنا</span></span></a>
   </div>
 </header>
 <nav class="menu" id="menu" aria-label="القائمة الرئيسية">
@@ -412,7 +499,7 @@ a { color: inherit; }
 <main id="top">
 <section class="journey" id="journey">
   <div class="stage" id="stage">
-    <div class="floor"></div><div class="tint" id="tint"></div><div class="burst" id="burst"></div><div class="glow" id="glow"></div>
+    <div class="floor"></div><div class="tint" id="tint"></div><div class="burst" id="burst"></div><div class="glow" id="glow"></div><div class="conic-glow" id="conicGlow" aria-hidden="true"></div>
     <div class="disc dtop" id="discTop" aria-hidden="true">
       <svg viewBox="0 0 420 160" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -425,11 +512,14 @@ a { color: inherit; }
             <stop offset="84%" stop-color="#171b1e"/>
             <stop offset="100%" stop-color="#040506"/>
           </linearGradient>
-          <linearGradient id="tFadeTop" x1="0" y1="0" x2="0" y2="74" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#000" stop-opacity="1"/>
-            <stop offset="42%" stop-color="#000" stop-opacity="0.72"/>
-            <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+          <linearGradient id="tAlphaTop" x1="0" y1="8" x2="0" y2="70" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="55%" stop-color="#ffffff" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
           </linearGradient>
+          <mask id="tTopFadeMask">
+            <rect x="0" y="0" width="420" height="160" fill="url(#tAlphaTop)"/>
+          </mask>
           <linearGradient id="tMetalOuter" x1="46" y1="74" x2="374" y2="74" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#1a1e20"/>
             <stop offset="12%" stop-color="#8b9499"/>
@@ -476,9 +566,8 @@ a { color: inherit; }
         </defs>
         <!-- Ambient product-color bounce behind top fixture -->
         <ellipse class="ped-tint" cx="210" cy="86" rx="145" ry="26" opacity="0.16" filter="url(#tSoftGlow)"/>
-        <!-- Upper cylindrical ceiling housing -->
-        <path d="M54 0 H366 V68 C366 85 296 98 210 98 C124 98 54 85 54 68 Z" fill="url(#tBodyGrad)"/>
-        <path d="M54 0 H366 V74 H54 Z" fill="url(#tFadeTop)"/>
+        <!-- Upper cylindrical ceiling housing (smooth alpha fade upward, zero hard box edge) -->
+        <path d="M54 8 H366 V68 C366 85 296 98 210 98 C124 98 54 85 54 68 Z" fill="url(#tBodyGrad)" mask="url(#tTopFadeMask)"/>
         <!-- Step 1: Outer beveled metallic flange -->
         <ellipse cx="210" cy="76" rx="164" ry="32" fill="#0c0f11"/>
         <ellipse cx="210" cy="73" rx="164" ry="31" fill="url(#tMetalOuter)" stroke="url(#tRimSpec)" stroke-width="1.35"/>
@@ -608,7 +697,9 @@ a { color: inherit; }
       <button class="arrow r" id="prev" type="button" aria-label="المنتج السابق"><svg viewBox="0 0 18 30" aria-hidden="true"><circle cx="5" cy="5" r="2.05" opacity=".4"/><circle cx="9" cy="10" r="2.05" opacity=".72"/><circle cx="13" cy="15" r="2.2" opacity="1"/><circle cx="9" cy="20" r="2.05" opacity=".72"/><circle cx="5" cy="25" r="2.05" opacity=".4"/></svg></button>
       <div class="flavname disp" id="flavname" aria-live="polite"><span></span><small></small></div>
       <div class="spectrum" id="spectrum"><i class="dot" id="dot"></i></div>
-      <div class="hint">مرّر للأسفل لاكتشاف المنتج</div>
+      <div class="hud-side l" aria-hidden="true"><i></i><b>A</b><i></i><b>3</b><i></i></div>
+      <div class="hud-side r" aria-hidden="true"><i></i><b>A</b><i></i><b>3</b><i></i></div>
+      <div class="hint"><span class="scroll-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>مرّر للأسفل لاكتشاف المنتج</span></div>
     </div>
     <div class="facts" id="facts">
       <article class="fact" data-i="0"></article>
@@ -9128,7 +9219,8 @@ a { color: inherit; }
   var root = document.documentElement;
   var cansEl = $('cans'), dot = $('dot'), flavWrap = $('flavname'), flavSpan = flavWrap.querySelector('span'), flavSub = flavWrap.querySelector('small');
   var tint = $('tint'), burst = $('burst'), glow = $('glow'), hud = $('hud'), facts = $('facts'), slogan = $('slogan');
-  var shade = $('shade'), discTop = $('discTop'), discBot = $('discBot'), journey = $('journey'), hintEl = document.querySelector('.hint');
+  var shade = $('shade'), discTop = $('discTop'), discBot = $('discBot'), conicGlow = $('conicGlow'), journey = $('journey'), hintEl = document.querySelector('.hint');
+  var conicRot = 0;
   var progressEl = $('progress'), sl1El = $('sl1'), sl2El = $('sl2'), stageEl = $('stage');
   var factEls = [].slice.call(document.querySelectorAll('.fact'));
   var railBtns = [].slice.call(document.querySelectorAll('#rail button'));
@@ -9284,6 +9376,13 @@ a { color: inherit; }
 
   function setActive(a) {
     if (a === active) return;
+    if (active >= 0 && conicGlow) {
+      var cd = a - active;
+      if (cd > n / 2) cd -= n;
+      if (cd < -n / 2) cd += n;
+      conicRot -= cd * 48;
+      conicGlow.style.transform = 'translate3d(-50%,-50%,0) rotate(' + conicRot.toFixed(1) + 'deg)';
+    }
     active = a;
     preloadWindow(a);
     var f = P[a];
@@ -9489,6 +9588,7 @@ a { color: inherit; }
     tint.style.opacity = (wSp + wSl * 0.35).toFixed(3);
     burst.style.opacity = wSl.toFixed(3);
     glow.style.opacity = (0.5 * wH + 0.25 * wSt).toFixed(3);
+    if (conicGlow) conicGlow.style.opacity = ((mob ? 0.22 : 0.28) * wH + 0.14 * wSp).toFixed(3);
     facts.style.opacity = Math.min(1, wSp * 1.2).toFixed(3);
     slogan.style.opacity = wSl.toFixed(3);
     var sp = smooth(0.66, 0.8, p);
@@ -9565,22 +9665,86 @@ a { color: inherit; }
       if (k < 1) requestAnimationFrame(tick); else { autoScroll = false; openingProduct = false; if (onDone) onDone(); }
     })(st);
   }
-  ['wheel', 'touchstart'].forEach(function (ev) { addEventListener(ev, function () { autoScroll = false; openingProduct = false; }, { passive: true }); });
+  ['wheel', 'touchstart'].forEach(function (ev) { addEventListener(ev, function () { if (ev === 'wheel' && wheelLock) return; autoScroll = false; openingProduct = false; }, { passive: true }); });
+  // 1. Cinematic Preloader controller (0% -> 100% then triggers pedestals & S-wave intro)
+  (function initPreloader() {
+    var pre = $('preloader'), preBar = $('preBar'), prePct = $('prePct');
+    if (!pre || reduce) { if (pre) pre.remove(); return; }
+    document.body.classList.add('preloading');
+    var pStart = performance.now(), pDur = 900;
+    t0 = pStart + pDur + 120;
+    (function stepPre(now) {
+      var k = Math.min(1, (now - pStart) / pDur);
+      var eased = 1 - Math.pow(1 - k, 3);
+      var pct = Math.round(eased * 100);
+      if (preBar) preBar.style.width = pct + '%';
+      if (prePct) prePct.textContent = pct + '%';
+      if (k < 1) { requestAnimationFrame(stepPre); }
+      else {
+        setTimeout(function () {
+          pre.classList.add('done');
+          document.body.classList.remove('preloading');
+          t0 = performance.now();
+          setTimeout(function () { if (pre.parentNode) pre.remove(); }, 800);
+        }, 90);
+      }
+    })(pStart);
+  })();
+
+  // 2. Ciao Energy Section-by-Section Desktop Paging + Smart Snap inside .journey
+  function getStations() {
+    var nf = P[active >= 0 ? active : 0].reg.length;
+    var st = [0];
+    for (var k = 0; k < nf; k++) st.push(0.15 + (k + 0.5) / nf * 0.49);
+    st.push(0.75, 0.95);
+    return st;
+  }
+  var wheelLock = false, wheelUnlockT = null;
+  addEventListener('wheel', function (e) {
+    if (reduce || vw < 720 || looping || dragging || openingProduct || handlingPop) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 6) return;
+    var r = journey.getBoundingClientRect();
+    var span = Math.max(1, r.height - vh);
+    var curP = -r.top / span;
+    // Only page while inside the sticky journey; allow normal free scroll past the bottom into FAQ/Map
+    if (curP < -0.02 || curP > 0.97) return;
+    if (curP >= 0.93 && e.deltaY > 0) return;
+    if (curP <= 0.01 && e.deltaY < 0) return;
+    e.preventDefault();
+    if (wheelLock) return;
+    var stations = getStations(), best = 0, bestD = 9;
+    for (var i = 0; i < stations.length; i++) {
+      var dd = Math.abs(stations[i] - curP);
+      if (dd < bestD) { bestD = dd; best = i; }
+    }
+    var nextIdx = Math.max(0, Math.min(stations.length - 1, best + (e.deltaY > 0 ? 1 : -1)));
+    if (nextIdx === best) return;
+    wheelLock = true;
+    var dur = (best === 0 || nextIdx === 0 || nextIdx >= stations.length - 2) ? 860 : 680;
+    animateScrollTo(Math.max(0, Math.round(scrollY + r.top + stations[nextIdx] * span)), dur);
+    clearTimeout(wheelUnlockT);
+    wheelUnlockT = setTimeout(function () { wheelLock = false; }, dur + 60);
+  }, { passive: false });
+
   var snapTimer = null;
   addEventListener('scroll', function () {
-    if (autoScroll || looping || dragging || openingProduct || handlingPop) return;
+    if (autoScroll || looping || dragging || openingProduct || handlingPop || wheelLock) return;
     clearTimeout(snapTimer);
     snapTimer = setTimeout(function () {
-      if (autoScroll || looping || dragging || openingProduct || handlingPop) return;
+      if (autoScroll || looping || dragging || openingProduct || handlingPop || wheelLock) return;
       var r = journey.getBoundingClientRect();
       var span = Math.max(1, r.height - vh);
-      var curP = Math.min(1, Math.max(0, -r.top / span));
-      if (curP > 0.76 && curP < 0.93) {
-        animateScrollTo(Math.round(scrollY + r.top + 0.95 * span), 320);
-      } else if (curP > 0.015 && curP < 0.105) {
-        animateScrollTo(Math.max(0, Math.round(scrollY + r.top)), 300);
+      var curP = -r.top / span;
+      if (curP <= 0.005 || curP >= 0.96) return;
+      var stations = getStations(), best = 0, bestD = 9;
+      for (var i = 0; i < stations.length; i++) {
+        var dd = Math.abs(stations[i] - curP);
+        if (dd < bestD) { bestD = dd; best = i; }
       }
-    }, 140);
+      if (bestD > 0.015 && bestD < 0.14) {
+        animateScrollTo(Math.max(0, Math.round(scrollY + r.top + stations[best] * span)), 340);
+      }
+    }, 170);
   }, { passive: true });
   function openProduct(i) {
     var cur = Math.round(target); go(i);
