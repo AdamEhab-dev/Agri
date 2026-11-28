@@ -344,7 +344,7 @@ a { color: inherit; }
 .join small { display: block; margin-top: 16px; font-size: 13px; color: var(--muted); }
 .join .ok { margin-top: 14px; min-height: 1.6em; font-size: 15px; font-weight: 600; color: color-mix(in srgb, var(--fc) 45%, #fff); }
 .foot { position: relative; z-index: 5; padding: 28px max(16px, env(safe-area-inset-left, 0px)) calc(36px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(7,10,8,.82), rgba(4,6,5,.52)); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
-.loop-tail { position: relative; z-index: 2; height: 100vh; height: 100svh; pointer-events: none; background: transparent; }
+.loop-tail { position: relative; z-index: 2; height: 110vh; height: 110svh; pointer-events: none; background: transparent; }
 /* Overview card sleek HUD corner brackets */
 .fact[data-i="0"]::before, .fact[data-i="0"]::after { content: ""; position: absolute; width: 11px; height: 11px; border: 0 solid rgba(255,255,255,.38); pointer-events: none; }
 .fact[data-i="0"]::before { top: -8px; right: -8px; border-top-width: 1px; border-right-width: 1px; }
@@ -9409,6 +9409,9 @@ body.preloading .corner { opacity: 0; }
     flavSub.textContent = f.sub;
     flavWrap.classList.remove('snap'); void flavWrap.offsetWidth; flavWrap.classList.add('snap');
     dot.style.left = ((1 - a / (n - 1)) * 100) + '%';
+    var specCols = [];
+    for (var sk = -3; sk <= 3; sk++) specCols.push(P[((a + sk) % n + n) % n].c);
+    root.style.setProperty('--spec', 'linear-gradient(270deg,' + specCols.join(',') + ')');
     if (p < 0.14 || openingProduct) rf = 0;
     fillFacts(f, a);
     setFact(factIdx, true);
@@ -9905,7 +9908,28 @@ body.preloading .corner { opacity: 0; }
     }
   });
 
-  // Seamless infinite loop is handled invisibly by #loopTail inside frame(now) — zero curtain!
+  // Magnetic auto-lift for #loopTail: once the user scrolls into the bottom loop zone (tailP > 0.32),
+  // automatically glide the footer cleanly off the top edge and wrap silently to 0% Hero!
+  var tailSnapT = null;
+  function checkTailMagnet() {
+    if (looping || scrollAnim.active || autoScroll || dragging) return;
+    var tailStart = Math.max(journeyTop + journeyHeight, docScrollMax - vh * 1.1);
+    var curTailP = (scrollY - tailStart) / Math.max(1, docScrollMax - tailStart);
+    if (curTailP > 0.32 && curTailP < 0.995) {
+      animateScrollTo(docScrollMax, 420, function () {
+        scrollTo(0, 1);
+      });
+    }
+  }
+  addEventListener('scroll', function () {
+    if (scrollAnim.active || autoScroll || dragging) return;
+    clearTimeout(tailSnapT);
+    tailSnapT = setTimeout(checkTailMagnet, 110);
+  }, { passive: true });
+  addEventListener('touchend', function () {
+    clearTimeout(tailSnapT);
+    tailSnapT = setTimeout(checkTailMagnet, 90);
+  }, { passive: true });
 
   var menu = $('menu'), mb = $('menuBtn');
   function toggleMenu(open) { menu.classList.toggle('open', open); mb.setAttribute('aria-expanded', open); }
@@ -9984,7 +10008,6 @@ body.preloading .corner { opacity: 0; }
   fitFaq(); addEventListener('resize', fitFaq);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFaq);
 
-  root.style.setProperty('--spec', 'linear-gradient(270deg,' + P.map(function (f) { return f.c; }).join(',') + ')');
   size(); addEventListener('resize', size);
   addEventListener('load', measureLayout);
   setActive(0);
