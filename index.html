@@ -9606,14 +9606,15 @@ body.preloading .corner { opacity: 0; }
       // slogan
       var lx = isA ? 0 : -dRaw * vw * 0.34, ly = isA ? vh * 0.02 + bob * 0.4 : 0;
       var lr = isA ? 0 : -6, ls = isA ? spotS * 0.8 : 1, lo = isA ? 1 : 0;
-      // Ciao Energy diagonal Packshot parade: tight shoulder-to-shoulder staircase rising bottom-left -> top-right
+      // Sleek upright Bowling-Pin V-Formation Packshot: proud upright center, tight symmetrical receding wings
       var pu = -dRaw;
-      var tx = pu * vw * (mob ? 0.19 : 0.088);
-      var ty = -pu * vh * (mob ? 0.075 : 0.068);
-      var tr = -10 + pu * 2.2;
-      var ts = (mob ? 0.72 : 0.96) * (1 - Math.min(ad, 6) * 0.032);
-      var tb = 0.34 + 0.66 * Math.max(0, 1 - ad * 0.18);
-      var tEf = 1 - smooth(pLim - 1.2, pLim - 0.05, ad);
+      var pSign = pu < 0 ? -1 : (pu > 0 ? 1 : 0);
+      var tx = pSign * Math.pow(ad, 0.90) * vw * (mob ? 0.165 : 0.088);
+      var ty = vh * 0.045 - ad * vh * (mob ? 0.022 : 0.024);
+      var tr = 0;
+      var ts = (mob ? 0.80 : 1.06) * Math.pow(0.875, Math.min(ad, 7));
+      var tb = 0.36 + 0.64 * Math.pow(0.80, Math.min(ad, 7));
+      var tEf = 1 - smooth(pLim - 1.3, pLim - 0.05, ad);
 
       var x = wH * hx + wSp * sx + wSl * lx + wSt * tx;
       var y = wH * hy + wSp * sy + wSl * ly + wSt * ty;
