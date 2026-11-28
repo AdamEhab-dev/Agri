@@ -115,11 +115,16 @@ a { color: inherit; }
 .burst::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.3), transparent 40%), radial-gradient(circle at 75% 70%, rgba(255,255,255,.2), transparent 38%); filter: blur(30px); }
 .grain { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: .09; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
-.disc { position: absolute; left: 50%; border-radius: 50%; transform: translateX(-50%); pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, #050505 0 24%, transparent 25%), conic-gradient(from 20deg, #2a2c27, #c9ccc0, #55584f, #e8eadf, #3a3d35, #b9bcb0, #2a2c27);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.15), 0 18px 40px rgba(0,0,0,.8), inset 0 -6px 14px rgba(0,0,0,.6); }
-.disc.dtop { top: -62px; width: min(320px, 44vw); height: 150px; background: radial-gradient(ellipse at 50% 62%, #040404 0 30%, transparent 31%), conic-gradient(from 20deg, #1b1d19, #cfd2c6, #4a4d44, #f0f2e8, #34372f, #aeb1a6, #1b1d19); }
-.disc.dbot { bottom: calc(11.5vh + 24px); width: min(320px, 48vw); height: 104px; opacity: .55; }
+/* 3D-perspective machined metallic pedestals (top ceiling + bottom floor plinth) */
+.disc { position: absolute; left: 50%; z-index: 0; pointer-events: none; will-change: transform, opacity; }
+.disc svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.disc.dtop { top: 22px; width: min(295px, 46vw); height: min(111px, 17.5vw); transform: translate3d(-50%, -135%, 0); opacity: 0; }
+.disc.dbot { bottom: -18px; width: min(315px, 53vw); height: min(153px, 26vw); transform: translate3d(-50%, 120%, 0); opacity: 0; }
+.disc .ped-tint { fill: var(--fc); transition: fill .7s ease; }
+@media (max-width: 720px) {
+  .disc.dtop { top: 24px; width: min(350px, 86vw); height: min(138px, 34vw); }
+  .disc.dbot { bottom: -4px; width: min(375px, 90vw); height: min(192px, 46vw); }
+}
 
 .can-layer { position: absolute; inset: 0; z-index: 1; }
 /* spotlight: everything is shaded except one lit area that follows the current info block */
@@ -176,8 +181,13 @@ a { color: inherit; }
 .spectrum::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; border-radius: 2px; background: var(--spec, linear-gradient(270deg, #e0262b, #4fbf8a)); }
 .dot { position: absolute; top: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--fc); box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 0 16px var(--fc); transition: left .45s cubic-bezier(.2,1.2,.3,1); }
 .hint { position: absolute; left: 0; right: 0; bottom: 1.8vh; text-align: center; font-size: 12px; color: var(--muted); direction: rtl; }
-.arrow { position: absolute; top: 46%; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; color: rgba(255,255,255,.7); font-size: 22px; transition: transform .2s; }
-.arrow:hover { transform: scale(1.25); color: #fff; }
+.arrow { position: absolute; top: 46%; width: 44px; height: 48px; margin-top: -24px; display: grid; place-items: center; color: #fff; transition: transform .22s; }
+.arrow svg { width: 18px; height: 30px; fill: currentColor; display: block; filter: drop-shadow(0 0 6px rgba(255,255,255,.28)); transition: transform .24s cubic-bezier(.2,1.4,.4,1); }
+.arrow svg circle { transition: opacity .2s ease; }
+.arrow:hover svg circle { opacity: 1; }
+.arrow.l:hover svg { transform: translateX(-3px) scale(1.1); }
+.arrow.r:hover svg { transform: translateX(3px) scale(1.1); }
+.arrow:active svg { transform: scale(.92); }
 .arrow.l { left: calc(50% - 12vw - 22px); }
 .arrow.r { left: calc(50% + 12vw - 22px); }
 
@@ -361,15 +371,14 @@ a { color: inherit; }
   .specs.compact dt { font-size: 11px; } .specs.compact dd { font-size: 11.8px; line-height: 1.32; }
   .rail { gap: 10px; left: 12px; }
   .rail button { width: 38px; height: 38px; }
-  .arrow.l { left: 6px; } .arrow.r { left: auto; right: 6px; }
+  .arrow.l { left: 14px; } .arrow.r { left: auto; right: 14px; }
   .demo, .menu-btn span { display: none; }
-  .hdr { padding-left: 14px; padding-right: 14px; }
-  .mark { left: auto; right: 14px; transform: none; top: 10px; }
-  .right { gap: 6px; align-items: center; }
-  .menu-btn { padding: 12px 10px; }
-  .cta { padding: 8px 13px; font-size: 13px; }
+  .hdr { padding: calc(16px + env(safe-area-inset-top, 0px)) 14px 0; }
+  .mark { left: 50%; right: auto; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .right { width: 100%; justify-content: space-between; align-items: center; gap: 8px; }
+  .menu-btn { padding: 10px 8px; }
+  .cta { padding: 6px 11px; font-size: 12px; }
   .menu { right: auto; left: 14px; transform-origin: top left; width: min(220px, calc(100vw - 28px)); }
-  .arrow { display: none; }
   .shade { --tg: linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 42%, rgba(0,0,0,0) 68%); }
   .corner.a, .corner.b { top: 76px; }
   .flavname { bottom: 12vh; }
@@ -404,14 +413,199 @@ a { color: inherit; }
 <section class="journey" id="journey">
   <div class="stage" id="stage">
     <div class="floor"></div><div class="tint" id="tint"></div><div class="burst" id="burst"></div><div class="glow" id="glow"></div>
-    <div class="disc dtop" id="discTop"></div>
+    <div class="disc dtop" id="discTop" aria-hidden="true">
+      <svg viewBox="0 0 420 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="tBodyGrad" x1="50" y1="0" x2="370" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#050607"/>
+            <stop offset="16%" stop-color="#191d20"/>
+            <stop offset="32%" stop-color="#353b3f"/>
+            <stop offset="50%" stop-color="#15181b"/>
+            <stop offset="68%" stop-color="#32383c"/>
+            <stop offset="84%" stop-color="#171b1e"/>
+            <stop offset="100%" stop-color="#040506"/>
+          </linearGradient>
+          <linearGradient id="tFadeTop" x1="0" y1="0" x2="0" y2="74" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#000" stop-opacity="1"/>
+            <stop offset="42%" stop-color="#000" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="tMetalOuter" x1="46" y1="74" x2="374" y2="74" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1a1e20"/>
+            <stop offset="12%" stop-color="#8b9499"/>
+            <stop offset="26%" stop-color="#dfe5e8"/>
+            <stop offset="40%" stop-color="#535c61"/>
+            <stop offset="50%" stop-color="#2a3033"/>
+            <stop offset="62%" stop-color="#697277"/>
+            <stop offset="76%" stop-color="#d5dce0"/>
+            <stop offset="89%" stop-color="#7c858a"/>
+            <stop offset="100%" stop-color="#181c1e"/>
+          </linearGradient>
+          <linearGradient id="tMetalMid" x1="82" y1="84" x2="338" y2="84" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1d2225"/>
+            <stop offset="16%" stop-color="#9ca6ab"/>
+            <stop offset="32%" stop-color="#eef3f5"/>
+            <stop offset="50%" stop-color="#4e575c"/>
+            <stop offset="70%" stop-color="#d8e0e3"/>
+            <stop offset="86%" stop-color="#889297"/>
+            <stop offset="100%" stop-color="#191d20"/>
+          </linearGradient>
+          <linearGradient id="tMetalInner" x1="122" y1="94" x2="298" y2="94" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#2b3135"/>
+            <stop offset="22%" stop-color="#c6cfd4"/>
+            <stop offset="42%" stop-color="#f2f6f8"/>
+            <stop offset="56%" stop-color="#6e777c"/>
+            <stop offset="78%" stop-color="#d9e1e5"/>
+            <stop offset="100%" stop-color="#22272a"/>
+          </linearGradient>
+          <linearGradient id="tRimSpec" x1="46" y1="0" x2="374" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#5a6368" stop-opacity="0.35"/>
+            <stop offset="22%" stop-color="#ffffff" stop-opacity="0.95"/>
+            <stop offset="50%" stop-color="#98a3a8" stop-opacity="0.55"/>
+            <stop offset="78%" stop-color="#ffffff" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#5a6368" stop-opacity="0.35"/>
+          </linearGradient>
+          <radialGradient id="tWellGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+            <stop offset="60%" stop-color="#111517" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#030405" stop-opacity="1"/>
+          </radialGradient>
+          <filter id="tSoftGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="8"/>
+          </filter>
+        </defs>
+        <!-- Ambient product-color bounce behind top fixture -->
+        <ellipse class="ped-tint" cx="210" cy="86" rx="145" ry="26" opacity="0.16" filter="url(#tSoftGlow)"/>
+        <!-- Upper cylindrical ceiling housing -->
+        <path d="M54 0 H366 V68 C366 85 296 98 210 98 C124 98 54 85 54 68 Z" fill="url(#tBodyGrad)"/>
+        <path d="M54 0 H366 V74 H54 Z" fill="url(#tFadeTop)"/>
+        <!-- Step 1: Outer beveled metallic flange -->
+        <ellipse cx="210" cy="76" rx="164" ry="32" fill="#0c0f11"/>
+        <ellipse cx="210" cy="73" rx="164" ry="31" fill="url(#tMetalOuter)" stroke="url(#tRimSpec)" stroke-width="1.35"/>
+        <!-- Recessed groove 1 -->
+        <ellipse cx="210" cy="74.5" rx="143" ry="25.5" fill="#050708" stroke="#2c3337" stroke-width="0.9"/>
+        <!-- Step 2: Middle concentric metallic ring (protruding downward) -->
+        <path d="M84 74 V84 A126 22 0 0 0 336 84 V74 A126 22 0 0 1 84 74 Z" fill="url(#tBodyGrad)"/>
+        <ellipse cx="210" cy="83.5" rx="126" ry="22" fill="url(#tMetalMid)" stroke="url(#tRimSpec)" stroke-width="1.2"/>
+        <!-- Recessed groove 2 -->
+        <ellipse cx="210" cy="85" rx="102" ry="17" fill="#040607" stroke="#242a2e" stroke-width="0.85"/>
+        <!-- Step 3: Inner protruding machined collar -->
+        <path d="M124 85 V94 A86 14 0 0 0 296 94 V85 A86 14 0 0 1 124 85 Z" fill="#171b1e"/>
+        <ellipse cx="210" cy="93.5" rx="86" ry="14" fill="url(#tMetalInner)" stroke="url(#tRimSpec)" stroke-width="1.15"/>
+        <!-- Central dark spotlight cavity -->
+        <ellipse cx="210" cy="94.5" rx="60" ry="8.8" fill="url(#tWellGlow)" stroke="#4c555a" stroke-width="0.8"/>
+        <ellipse class="ped-tint" cx="210" cy="94.5" rx="44" ry="5.5" opacity="0.22"/>
+        <!-- Subtle active-color metallic environment tint -->
+        <ellipse class="ped-tint" cx="210" cy="78" rx="154" ry="28" opacity="0.14" style="mix-blend-mode:color"/>
+      </svg>
+    </div>
+    <div class="disc dbot" id="discBot" aria-hidden="true">
+      <svg viewBox="0 0 440 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bWallGrad" x1="50" y1="64" x2="390" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#070a0b"/>
+            <stop offset="16%" stop-color="#1b2427"/>
+            <stop offset="34%" stop-color="#2c393d"/>
+            <stop offset="50%" stop-color="#172023"/>
+            <stop offset="68%" stop-color="#2a373b"/>
+            <stop offset="86%" stop-color="#161f22"/>
+            <stop offset="100%" stop-color="#060809"/>
+          </linearGradient>
+          <linearGradient id="bMetalOuter" x1="50" y1="64" x2="390" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#181e21"/>
+            <stop offset="15%" stop-color="#8b989d"/>
+            <stop offset="30%" stop-color="#dce5e8"/>
+            <stop offset="48%" stop-color="#4e595e"/>
+            <stop offset="68%" stop-color="#cdd7db"/>
+            <stop offset="86%" stop-color="#7b878c"/>
+            <stop offset="100%" stop-color="#151b1e"/>
+          </linearGradient>
+          <linearGradient id="bMetalMid" x1="88" y1="56" x2="352" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1b2225"/>
+            <stop offset="18%" stop-color="#9ca9ae"/>
+            <stop offset="34%" stop-color="#edf4f6"/>
+            <stop offset="52%" stop-color="#515c61"/>
+            <stop offset="72%" stop-color="#d5dfe3"/>
+            <stop offset="88%" stop-color="#859297"/>
+            <stop offset="100%" stop-color="#181e21"/>
+          </linearGradient>
+          <linearGradient id="bMetalInner" x1="132" y1="49" x2="308" y2="49" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#252d31"/>
+            <stop offset="24%" stop-color="#c4d0d5"/>
+            <stop offset="44%" stop-color="#f3f8fa"/>
+            <stop offset="58%" stop-color="#636f74"/>
+            <stop offset="80%" stop-color="#d6e0e4"/>
+            <stop offset="100%" stop-color="#1d2427"/>
+          </linearGradient>
+          <linearGradient id="bRimSpec" x1="50" y1="0" x2="390" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#606d72" stop-opacity="0.35"/>
+            <stop offset="22%" stop-color="#ffffff" stop-opacity="0.95"/>
+            <stop offset="50%" stop-color="#a2b0b5" stop-opacity="0.6"/>
+            <stop offset="78%" stop-color="#ffffff" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#606d72" stop-opacity="0.35"/>
+          </linearGradient>
+          <linearGradient id="bReflFade" x1="0" y1="116" x2="0" y2="218" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+            <stop offset="45%" stop-color="#ffffff" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <mask id="bReflMask">
+            <rect x="0" y="114" width="440" height="106" fill="url(#bReflFade)"/>
+          </mask>
+          <filter id="bReflBlur" x="-15%" y="-15%" width="130%" height="130%">
+            <feGaussianBlur stdDeviation="3.5"/>
+          </filter>
+          <filter id="bGlowBlur" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="12"/>
+          </filter>
+          <radialGradient id="bFloorShadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#000" stop-opacity="0.85"/>
+            <stop offset="68%" stop-color="#000" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Glossy floor mirror reflection (tinted with active product color) -->
+        <g mask="url(#bReflMask)" filter="url(#bReflBlur)">
+          <path d="M52 132 C52 120 124 114 220 114 C316 114 388 120 388 132 L396 218 H44 Z" fill="#182225" opacity="0.82"/>
+          <path class="ped-tint" d="M56 132 C56 121 126 115 220 115 C314 115 384 121 384 132 L392 218 H48 Z" opacity="0.46"/>
+          <ellipse class="ped-tint" cx="220" cy="146" rx="154" ry="26" opacity="0.34"/>
+        </g>
+        <!-- Ambient color glow under/around plinth -->
+        <ellipse class="ped-tint" cx="220" cy="108" rx="182" ry="38" opacity="0.28" filter="url(#bGlowBlur)"/>
+        <!-- Contact shadow on glossy floor -->
+        <ellipse cx="220" cy="120" rx="166" ry="26" fill="url(#bFloorShadow)"/>
+        <!-- Sculpted 3D plinth lower cylindrical wall -->
+        <path d="M50 66 C50 83 126 96 220 96 C314 96 390 83 390 66 L378 106 C374 122 306 133 220 133 C134 133 66 122 62 106 Z" fill="url(#bWallGrad)"/>
+        <!-- Active product color reflection on plinth cylinder wall -->
+        <path class="ped-tint" d="M50 66 C50 83 126 96 220 96 C314 96 390 83 390 66 L378 106 C374 122 306 133 220 133 C134 133 66 122 62 106 Z" opacity="0.34" style="mix-blend-mode:screen"/>
+        <!-- Subtle lower chamfer rim highlight -->
+        <path d="M64 106 C76 121 140 130 220 130 C300 130 364 121 376 106" stroke="url(#bRimSpec)" stroke-width="0.9" stroke-opacity="0.45"/>
+        <!-- Step 1: Outer wide beveled top lip -->
+        <ellipse cx="220" cy="67" rx="170" ry="30" fill="#0d1214"/>
+        <ellipse cx="220" cy="64" rx="170" ry="29.5" fill="url(#bMetalOuter)" stroke="url(#bRimSpec)" stroke-width="1.35"/>
+        <!-- Recessed concentric channel 1 -->
+        <ellipse cx="220" cy="63" rx="147" ry="24" fill="#06090a" stroke="#2c3539" stroke-width="0.9"/>
+        <!-- Step 2: Middle raised concentric metallic ring -->
+        <path d="M90 56 V63 A130 20 0 0 0 350 63 V56 A130 20 0 0 1 90 56 Z" fill="#182024"/>
+        <ellipse cx="220" cy="56" rx="130" ry="19.5" fill="url(#bMetalMid)" stroke="url(#bRimSpec)" stroke-width="1.2"/>
+        <!-- Recessed concentric channel 2 -->
+        <ellipse cx="220" cy="55" rx="104" ry="14.8" fill="#050708" stroke="#242c30" stroke-width="0.85"/>
+        <!-- Step 3: Inner raised machined ring -->
+        <path d="M134 49 V55 A86 11.8 0 0 0 306 55 V49 A86 11.8 0 0 1 134 49 Z" fill="#1b2327"/>
+        <ellipse cx="220" cy="49" rx="86" ry="11.8" fill="url(#bMetalInner)" stroke="url(#bRimSpec)" stroke-width="1.15"/>
+        <!-- Inner recessed center well + product bounce glow -->
+        <ellipse cx="220" cy="48.8" rx="60" ry="7.6" fill="#080c0e" stroke="#4c575c" stroke-width="0.8"/>
+        <ellipse class="ped-tint" cx="220" cy="48.8" rx="52" ry="6.2" opacity="0.28"/>
+        <!-- Metallic environment tint across top rings -->
+        <ellipse class="ped-tint" cx="220" cy="62" rx="164" ry="28" opacity="0.18" style="mix-blend-mode:color"/>
+      </svg>
+    </div>
     <div class="slogan" id="slogan" aria-hidden="true"><div class="disp" id="sl1">أرض أغنى</div><div class="disp" id="sl2">محصول أوفر</div></div>
     <div class="can-layer" id="cans"></div>
     <div class="shade" id="shade"></div>
     <div class="hud" id="hud">
-      <button class="arrow l" id="next" type="button" aria-label="المنتج التالي">&#8249;&#8249;</button>
-      <button class="arrow r" id="prev" type="button" aria-label="المنتج السابق">&#8250;&#8250;</button>
-      <div class="disc dbot" id="discBot"></div>
+      <button class="arrow l" id="next" type="button" aria-label="المنتج التالي"><svg viewBox="0 0 18 30" aria-hidden="true"><circle cx="13" cy="5" r="2.05" opacity=".4"/><circle cx="9" cy="10" r="2.05" opacity=".72"/><circle cx="5" cy="15" r="2.2" opacity="1"/><circle cx="9" cy="20" r="2.05" opacity=".72"/><circle cx="13" cy="25" r="2.05" opacity=".4"/></svg></button>
+      <button class="arrow r" id="prev" type="button" aria-label="المنتج السابق"><svg viewBox="0 0 18 30" aria-hidden="true"><circle cx="5" cy="5" r="2.05" opacity=".4"/><circle cx="9" cy="10" r="2.05" opacity=".72"/><circle cx="13" cy="15" r="2.2" opacity="1"/><circle cx="9" cy="20" r="2.05" opacity=".72"/><circle cx="5" cy="25" r="2.05" opacity=".4"/></svg></button>
       <div class="flavname disp" id="flavname" aria-live="polite"><span></span><small></small></div>
       <div class="spectrum" id="spectrum"><i class="dot" id="dot"></i></div>
       <div class="hint">مرّر للأسفل لاكتشاف المنتج</div>
@@ -8934,7 +9128,7 @@ a { color: inherit; }
   var root = document.documentElement;
   var cansEl = $('cans'), dot = $('dot'), flavWrap = $('flavname'), flavSpan = flavWrap.querySelector('span'), flavSub = flavWrap.querySelector('small');
   var tint = $('tint'), burst = $('burst'), glow = $('glow'), hud = $('hud'), facts = $('facts'), slogan = $('slogan');
-  var shade = $('shade'), discTop = $('discTop'), journey = $('journey'), hintEl = document.querySelector('.hint');
+  var shade = $('shade'), discTop = $('discTop'), discBot = $('discBot'), journey = $('journey'), hintEl = document.querySelector('.hint');
   var progressEl = $('progress'), sl1El = $('sl1'), sl2El = $('sl2'), stageEl = $('stage');
   var factEls = [].slice.call(document.querySelectorAll('.fact'));
   var railBtns = [].slice.call(document.querySelectorAll('#rail button'));
@@ -9062,7 +9256,7 @@ a { color: inherit; }
     vw = innerWidth; vh = stageEl.clientHeight || innerHeight; // stage height is stable while the mobile URL bar shows/hides
     var mobile = vw < 720;
     W = mobile ? Math.max(54, Math.min(vw * 0.27, vh * 0.13)) : Math.min(140, Math.max(66, vw * 0.083));
-    S = vw * (mobile ? 0.44 : 0.19);
+    S = vw * (mobile ? 0.38 : 0.145);
     root.style.setProperty('--w', W + 'px');
     measureLayout();
   }
@@ -9110,7 +9304,7 @@ a { color: inherit; }
   }
 
   var rotFor = [-8, -4, -7, -3];
-  var heroTilt = function (i) { return -6 + Math.sin(i * 1.9) * 4; };
+  var lastFrameT = performance.now(), lastPos = 0, carVel = 0;
 
   function frame(now) {
     var sy = scrollY;
@@ -9130,9 +9324,17 @@ a { color: inherit; }
       return;
     }
 
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastFrameT) / 1000));
+    lastFrameT = now;
     var t = (now - t0) / 1000;
-    pos += (target - pos) * (dragging ? 0.38 : 0.11);
+    // Ciao Energy frame-rate-independent lerp (delta * 10) with auto-snap when not holding
+    if (!dragging) target = Math.round(target);
+    var lerpK = 1 - Math.exp(-dt * (dragging ? 18 : 10));
+    pos += (target - pos) * lerpK;
     if (p > 0.12 && p < 0.9) pos = target; // details phase: never show a half-way product
+    var rawVel = (pos - lastPos) / Math.max(dt, 0.008);
+    carVel += (Math.max(-6, Math.min(6, rawVel)) - carVel) * (1 - Math.exp(-dt * 12));
+    lastPos = pos;
     mx += (tmx - mx) * 0.06;
 
     var drift = 0;
@@ -9157,8 +9359,6 @@ a { color: inherit; }
     var cy = -vh * 0.04, mob = vw < 720;
     // zoom + light: the pack is enlarged, panned so the current info area sits under a fixed light, and the shade follows that area
     var cw0 = fa.ar * fa.H * W, ch0 = fa.H * W;
-    var zs = Math.min((mob ? vw * 0.98 : Math.min(vw * 0.4, vh * 0.92)) / (fa.lw * cw0), (mob ? 3 : 2.6) * vh / ch0);
-    var Fx = mob ? vw * 0.5 : vw * 0.34, Fy = mob ? vh * 0.3 : vh * 0.5;
     var tg = openingProduct ? 0 : (factIdx >= 0 ? factIdx : (p > 0.4 ? maxFact : 0));
     if (p < 0.08 || openingProduct) {
       rf = 0;
@@ -9166,10 +9366,22 @@ a { color: inherit; }
       rf = Math.min(maxFact, Math.max(0, rf));
       rf += (tg - rf) * 0.1;
     }
+    // Ciao Energy reference framing for ALL products:
+    // Step 0: big full-pack view with NO spotlight shade; Steps 1+: spotlight turns on while clamping pack width so label text NEVER clips left/right
+    var spotOn = smooth(0.2, 0.85, rf);
+    var zsFull = Math.min((mob ? vw * 0.88 : vw * 0.44) / cw0, (mob ? vh * 0.64 : vh * 0.82) / ch0);
+    var safeLw = Math.max(fa.lw || 0.8, 0.82);
+    var maxPackW = (mob ? vw * 0.94 : vw * 0.46) / cw0;
+    var zsSpec = Math.min(maxPackW, (mob ? vw * 0.88 : Math.min(vw * 0.46, vh * 0.92)) / (safeLw * cw0), (mob ? 1.35 : 1.45) * vh / ch0);
+    var zs = zsFull + (zsSpec - zsFull) * spotOn;
+    var Fx = mob ? vw * 0.5 : vw * 0.34;
+    var Fy = mob ? vh * (0.40 - 0.08 * spotOn) : vh * 0.5;
     var ia = Math.min(maxFact, Math.floor(rf)), ib = Math.min(maxFact, ia + 1), fr = Math.min(1, rf - ia), ra = fa.reg[ia], rb = fa.reg[ib];
     var R = [0, 1, 2, 3].map(function (j) { return ra[j] + (rb[j] - ra[j]) * fr; });
     var curLc = (fa.imgBack && fa.lcBack && rf > 0.5) ? fa.lcBack : fa.lc;
-    var cu = curLc[0] + (R[0] - curLc[0]) * 0.75, cv = curLc[1] + (R[1] - curLc[1]) * 0.75;
+    // Keep pack horizontally centered (0.5) with gentle bias so left/right edges of wide back labels never clip off-screen
+    var cu = 0.5 + (curLc[0] - 0.5) * 0.25 * spotOn;
+    var cv = 0.5 + (R[1] - 0.5) * 0.72 * spotOn;
     var rr = rotA * Math.PI / 180, co = Math.cos(rr), si = Math.sin(rr);
     var off = function (u, v) { var ax = (u - 0.5) * cw0 * zs, ay = (v - 0.5) * ch0 * zs; return [ax * co - ay * si, ax * si + ay * co]; };
     var oC = off(cu, cv), oR = off(R[0], R[1]);
@@ -9180,8 +9392,9 @@ a { color: inherit; }
       var isA = i === idx ? 1 : 0;
       var dH = wrapD(i - pos + drift);
       var absDH = Math.abs(dH);
-      // Visibility culling: skip off-screen cans completely so mobile only animates ~5-7 visible items
-      var isVis = isA || (wH > 0.001 && absDH < 2.5);
+      // Visibility culling: desktop renders full 7-9 item S-wave ribbon, mobile renders 5-item wave
+      var visLim = mob ? 2.85 : 4.25;
+      var isVis = isA || (wH > 0.001 && absDH < visLim);
       var el = cans[i];
       if (!isVis) {
         if (!canHidden[i]) {
@@ -9206,12 +9419,20 @@ a { color: inherit; }
       var introY = -(1 - (1 - Math.pow(1 - it, 3))) * vh * 0.9;
       var base = f.H * W;
 
-      // hero row (first product sits on the right, as the page reads right to left)
-      var hx = -dH * S + mx * (6 + absDH * 4), hy = Math.pow(absDH, 1.6) * 7 + bob + introY;
-      var hr = heroTilt(i) - dH * 1.4;
+      // Ciao Energy S-wave ribbon: right rises into crest, left dips into trough, far edges curve back
+      var u = -dH; // u < 0 = left of center, u > 0 = right of center
+      var waveFreq = mob ? 1.18 : 0.96;
+      var waveAmp = mob ? vh * 0.088 : vh * 0.112;
+      var waveY = -Math.sin(u * waveFreq) * waveAmp;
       var ha = Math.max(0, 1 - absDH);
-      var hs = 0.9 + 0.3 * ha, hb = 0.34 + 0.66 * ha;
-      var ef = 1 - smooth(1.7, 2.45, absDH); // edge fade: the wrap-around jump happens while invisible
+      var hx = u * S + mx * (10 * ha + absDH * 3.5);
+      var hy = waveY + bob * (0.45 + 0.55 * ha) + introY;
+      // Dynamic poise along the wave slope + momentum lean during swipe/switch
+      var hr = -8.5 + Math.cos(u * waveFreq) * 4.2 - carVel * 1.6 * (0.4 + 0.6 * ha);
+      var hs = (0.86 / (1 + absDH * 0.075)) + 0.36 * Math.pow(ha, 1.25);
+      var hb = 0.16 + 0.28 / (1 + absDH * 0.85) + 0.56 * Math.pow(ha, 1.35);
+      var hRotY = (u * (mob ? -10 : -8.5) + mx * 12 * ha) * wH;
+      var ef = 1 - smooth(mob ? 1.95 : 3.25, visLim - 0.05, absDH); // edge fade: wrap-around happens while invisible
       // spotlight
       var spotS = (mob ? Math.min(vh * f.sp * 0.72, vh * 0.4) : vh * f.sp) / base;
       var sx = isA ? spX : -dRaw * vw * 0.34, sy = isA ? spY + bob * 0.4 : 0;
@@ -9229,7 +9450,8 @@ a { color: inherit; }
       var sc = wH * hs + wSp * ss + wSl * ls + wSt * ts;
       var br = wH * hb + wSp * 1 + wSl * 1 + wSt * tb;
       var op = wH * ef + wSp * so + wSl * lo + wSt;
-      el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y + cy).toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+      var rot3d = (wH > 0.15 && !isA && Math.abs(hRotY) > 0.3) ? ' perspective(1100px) rotateY(' + hRotY.toFixed(2) + 'deg)' : '';
+      el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y + cy).toFixed(1) + 'px,0)' + rot3d + ' rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
       el.style.opacity = op.toFixed(3);
       el.style.filter = 'brightness(' + br.toFixed(3) + ')' + (isA && wH > 0.5 ? ' drop-shadow(0 0 26px ' + f.c + '77)' : '');
       el.style.zIndex = Math.round(100 - ad * 10 + isA * 50);
@@ -9247,14 +9469,23 @@ a { color: inherit; }
       shownBackIdx = nextBackIdx;
     }
 
-    shade.style.opacity = wSp.toFixed(3);
+    shade.style.opacity = (wSp * spotOn).toFixed(3);
     shade.style.setProperty('--lx', Lx.toFixed(1) + 'px'); shade.style.setProperty('--ly', Ly.toFixed(1) + 'px');
     shade.style.setProperty('--rx', Math.max(R[2] * cw0 * zs * 1.7, vw * (mob ? 0.3 : 0.12)).toFixed(1) + 'px');
     shade.style.setProperty('--ry', Math.max(R[3] * ch0 * zs * 1.9, vh * 0.2).toFixed(1) + 'px');
     hintEl.style.opacity = p < 0.5 ? '' : '0';
     hud.style.opacity = wH.toFixed(3);
     hud.style.visibility = wH < 0.02 ? 'hidden' : 'visible';
-    discTop.style.opacity = (wH + wSt * 0.9).toFixed(3);
+    // 3D-perspective metallic pedestals: power4.out entrance (top descends, bottom rises) + scroll retraction
+    var baseU = reduce ? 1 : Math.min(1, Math.max(0, (t - 0.06) / 1.65));
+    var baseIn = 1 - Math.pow(1 - baseU, 4);
+    var baseRetract = 1 - Math.min(1, wH + wSt * 0.9);
+    var baseOffset = Math.min(1.35, (1 - baseIn) + baseRetract);
+    var baseOp = Math.min(1, baseIn * 1.45) * Math.min(1, wH + wSt * 0.9);
+    discTop.style.transform = 'translate3d(-50%,' + (-baseOffset * 135).toFixed(2) + '%,0)';
+    discTop.style.opacity = baseOp.toFixed(3);
+    discBot.style.transform = 'translate3d(-50%,' + (baseOffset * 120).toFixed(2) + '%,0)';
+    discBot.style.opacity = baseOp.toFixed(3);
     tint.style.opacity = (wSp + wSl * 0.35).toFixed(3);
     burst.style.opacity = wSl.toFixed(3);
     glow.style.opacity = (0.5 * wH + 0.25 * wSt).toFixed(3);
@@ -9274,20 +9505,25 @@ a { color: inherit; }
     if (!heroOn()) return;
     if (e.key === 'ArrowLeft') step(1); else if (e.key === 'ArrowRight') step(-1);
   });
-  // live drag: the row follows the finger/mouse and wraps around endlessly
+  // Ciao Energy swipe physics: axis-locked drag (horizontal vs vertical) + smooth flick momentum & auto-snap
   var drag = null;
   $('stage').addEventListener('pointerdown', function (e) {
     if (!heroOn() || looping || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    drag = { x0: e.clientX, pos0: pos, moved: false, lx: e.clientX, lt: performance.now(), v: 0 };
+    drag = { x0: e.clientX, y0: e.clientY, pos0: pos, dir: 0, moved: false, lx: e.clientX, lt: performance.now(), v: 0 };
   });
   addEventListener('pointermove', function (e) {
     if (!drag) return;
-    var dx = e.clientX - drag.x0;
-    if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; dragging = true; $('stage').classList.add('dragging'); }
-    if (!drag.moved) return;
+    var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (drag.dir === 0) {
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        drag.dir = Math.abs(dx) >= Math.abs(dy) ? 1 : 2;
+        if (drag.dir === 1) { drag.moved = true; dragging = true; $('stage').classList.add('dragging'); }
+      }
+    }
+    if (drag.dir !== 1) return;
     var now = performance.now(), dt = Math.max(1, now - drag.lt);
-    drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4; drag.lx = e.clientX; drag.lt = now;
-    target = drag.pos0 + dx / S; lastInt = now; // row follows the finger (finger right -> row moves right)
+    drag.v = drag.v * 0.55 + ((e.clientX - drag.lx) / dt) * 0.45; drag.lx = e.clientX; drag.lt = now;
+    target = drag.pos0 + dx / (S * 0.92); lastInt = now;
     preloadWindow(Math.round(target));
   });
   function endDrag() {
@@ -9296,8 +9532,12 @@ a { color: inherit; }
     if (!d.moved) return;
     dragging = false; stageEl.classList.remove('dragging');
     clickBlock = performance.now();
-    var base = Math.round(d.pos0), proj = Math.round(target + d.v * 220 / S);
-    target = Math.max(base - 3, Math.min(base + 3, proj));
+    var base = Math.round(d.pos0);
+    // Ciao Energy flick boost: quick swipe advances cleanly even on short mobile flicks
+    var flick = d.v * (vw < 720 ? 290 : 250) / S;
+    var proj = Math.round(target + flick);
+    if (proj === base && Math.abs(d.v) > 0.28) proj = base + (d.v > 0 ? 1 : -1);
+    target = Math.max(base - 4, Math.min(base + 4, proj));
     preloadWindow(Math.round(target));
     lastInt = performance.now();
   }
