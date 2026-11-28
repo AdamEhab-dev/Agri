@@ -412,18 +412,20 @@ body.preloading .corner { opacity: 0; }
 .flavname.snap span { animation: maskUp .52s cubic-bezier(.16, 1, .3, 1) both; }
 .flavname.snap small { animation: maskUp .52s .08s cubic-bezier(.16, 1, .3, 1) both; }
 @keyframes maskUp { 0% { transform: translateY(108%); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
-.fact .chip, .fact h2, .fact p, .fact .tags, .fact .specs > div { opacity: 0; transform: translateY(18px); transition: opacity .48s cubic-bezier(.16,1,.3,1), transform .55s cubic-bezier(.16,1,.3,1); }
-.fact.on .chip { opacity: 1; transform: none; transition-delay: .04s; }
-.fact.on h2 { opacity: 1; transform: none; transition-delay: .10s; }
-.fact.on p { opacity: 1; transform: none; transition-delay: .16s; }
-.fact.on .tags { opacity: 1; transform: none; transition-delay: .22s; }
+.fact .chip, .fact h2, .fact p, .fact .tags, .fact .specs > div { opacity: 0; transform: translateY(12px); transition: opacity .28s cubic-bezier(.16,1,.3,1), transform .32s cubic-bezier(.16,1,.3,1); }
+.fact.on .chip { opacity: 1; transform: none; transition-delay: .01s; }
+.fact.on h2 { opacity: 1; transform: none; transition-delay: .03s; }
+.fact.on p { opacity: 1; transform: none; transition-delay: .05s; }
+.fact.on .tags { opacity: 1; transform: none; transition-delay: .07s; }
 .fact.on .specs > div { opacity: 1; transform: none; }
-.fact.on .specs > div:nth-child(1) { transition-delay: .12s; }
-.fact.on .specs > div:nth-child(2) { transition-delay: .17s; }
-.fact.on .specs > div:nth-child(3) { transition-delay: .22s; }
-.fact.on .specs > div:nth-child(4) { transition-delay: .27s; }
-.fact.on .specs > div:nth-child(5) { transition-delay: .32s; }
-.fact.on .specs > div:nth-child(6) { transition-delay: .37s; }
+.fact.on .specs > div:nth-child(1) { transition-delay: .03s; }
+.fact.on .specs > div:nth-child(2) { transition-delay: .05s; }
+.fact.on .specs > div:nth-child(3) { transition-delay: .07s; }
+.fact.on .specs > div:nth-child(4) { transition-delay: .09s; }
+.fact.on .specs > div:nth-child(5) { transition-delay: .11s; }
+.fact.on .specs > div:nth-child(6) { transition-delay: .13s; }
+.tap-hint { position: absolute; left: 34%; bottom: 26px; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgba(10,14,12,.58); border: 1px solid rgba(255,255,255,.16); color: rgba(255,255,255,.78); font-size: 12px; pointer-events: none; direction: rtl; white-space: nowrap; transition: opacity .35s ease; }
+@media (max-width: 720px) { .tap-hint { left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); bottom: auto; font-size: 11px; padding: 4px 12px; } }
 
 /* 4. Micro-Interactions: Staggered Dot Pulse (Arrows & Menu), Kinetic CTA Flip, Glowing Rail Dots */
 @keyframes dotPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(.48); } }
@@ -701,6 +703,7 @@ body.preloading .corner { opacity: 0; }
       <div class="hint"><span class="scroll-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>مرّر للأسفل لاكتشاف المنتج</span></div>
     </div>
     <div class="facts" id="facts">
+      <div class="tap-hint" id="tapHint" aria-hidden="true">اضغط على العبوة أو مرّر للتالي</div>
       <article class="fact" data-i="0"></article>
       <article class="fact" data-i="1"></article>
       <article class="fact" data-i="2"></article>
@@ -9252,7 +9255,11 @@ body.preloading .corner { opacity: 0; }
     el.innerHTML = '<i class="gs"></i>' + imgHtml;
     canFrontImgs[i] = el.querySelector('.c-front');
     canBackImgs[i] = el.querySelector('.c-back');
-    el.addEventListener('click', function () { if (heroOn() && !looping && performance.now() - clickBlock > 300) openProduct(i); });
+    el.addEventListener('click', function (e) {
+      if (looping || performance.now() - clickBlock <= 260) return;
+      if (heroOn()) { openProduct(i); }
+      else if (i === active && p >= 0.12 && p < 0.72) { e.stopPropagation(); pageStep(1, true); }
+    });
     cansEl.appendChild(el);
     return el;
   });
@@ -9404,8 +9411,22 @@ body.preloading .corner { opacity: 0; }
   var rotFor = [-8, -4, -7, -3];
   var lastFrameT = performance.now(), lastPos = 0, carVel = 0;
 
+  var scrollAnim = { active: false, y0: 0, y1: 0, start: 0, dur: 400, onDone: null };
+  var tapHintEl = $('tapHint');
   function frame(now) {
     var sy = scrollY;
+    // Unified sub-pixel scroll driver inside the same rAF frame (zero 1-frame lag, Ciao Energy Lenis style)
+    if (scrollAnim.active) {
+      var ak = Math.min(1, (now - scrollAnim.start) / Math.max(1, scrollAnim.dur));
+      var ae = 1 - Math.pow(1 - ak, 3);
+      sy = scrollAnim.y0 + (scrollAnim.y1 - scrollAnim.y0) * ae;
+      scrollTo(0, Math.round(sy));
+      if (ak >= 1) {
+        scrollAnim.active = false; autoScroll = false; openingProduct = false;
+        var cb = scrollAnim.onDone; scrollAnim.onDone = null;
+        if (cb) cb();
+      }
+    }
     var span = Math.max(1, journeyHeight - vh);
     p = Math.min(1, Math.max(0, (sy - journeyTop) / span));
     progressEl.style.transform = 'scaleX(' + Math.min(1, sy / docScrollMax) + ')';
@@ -9457,12 +9478,13 @@ body.preloading .corner { opacity: 0; }
     var cy = -vh * 0.04, mob = vw < 720;
     // zoom + light: the pack is enlarged, panned so the current info area sits under a fixed light, and the shade follows that area
     var cw0 = fa.ar * fa.H * W, ch0 = fa.H * W;
-    var tg = openingProduct ? 0 : (factIdx >= 0 ? factIdx : (p > 0.4 ? maxFact : 0));
+    // Direct continuous scrub (Ciao Energy timeline.seek style): rf tracks sub-pixel p directly with 0ms lag
+    var pFirst = 0.15 + 0.5 / numFacts * 0.49;
+    var pLast = 0.15 + (numFacts - 0.5) / numFacts * 0.49;
     if (p < 0.08 || openingProduct) {
       rf = 0;
     } else {
-      rf = Math.min(maxFact, Math.max(0, rf));
-      rf += (tg - rf) * 0.1;
+      rf = Math.min(maxFact, Math.max(0, (p - pFirst) / Math.max(0.001, pLast - pFirst) * maxFact));
     }
     // Ciao Energy reference framing for ALL products:
     // Step 0: big full-pack view with NO spotlight shade; Steps 1+: spotlight turns on while clamping pack width so label text NEVER clips left/right
@@ -9553,7 +9575,7 @@ body.preloading .corner { opacity: 0; }
       el.style.opacity = op.toFixed(3);
       el.style.filter = 'brightness(' + br.toFixed(3) + ')' + (isA && wH > 0.5 ? ' drop-shadow(0 0 26px ' + f.c + '77)' : '');
       el.style.zIndex = Math.round(100 - ad * 10 + isA * 50);
-      el.style.pointerEvents = ptrEvt;
+      el.style.pointerEvents = (isA && wSp > 0.3) ? 'auto' : ptrEvt;
     }
 
     // toggle back cover display only for the active product (O(1) instead of looping all 70)
@@ -9590,6 +9612,7 @@ body.preloading .corner { opacity: 0; }
     if (conicGlow) conicGlow.style.opacity = ((mob ? 0.22 : 0.28) * wH + 0.14 * wSp).toFixed(3);
     facts.style.opacity = Math.min(1, wSp * 1.2).toFixed(3);
     facts.style.visibility = wSp < 0.04 ? 'hidden' : 'visible';
+    if (tapHintEl) tapHintEl.style.opacity = (wSp > 0.5 && factIdx >= 0 && factIdx < maxFact) ? '0.82' : '0';
     slogan.style.opacity = wSl.toFixed(3);
     var sp = smooth(0.66, 0.8, p);
     sl1El.style.transform = 'translateX(' + ((1 - sp) * 26).toFixed(1) + 'vw)';
@@ -9651,19 +9674,17 @@ body.preloading .corner { opacity: 0; }
   function scrollToP(pp) { var r = journey.getBoundingClientRect(); scrollTo(0, Math.round(scrollY + r.top + pp * (r.height - vh))); }
   railBtns.forEach(function (b) { b.addEventListener('click', function () { scrollToP(0.15 + (+b.dataset.f + 0.5) / 4 * 0.49); }); });
 
-  // tap a product -> centre it, then glide straight to its details (no scrolling through the others)
-  var scrollAnimId = 0;
+  // Unified rAF sub-pixel scroll animator (runs synchronously inside frame() before drawing)
   function animateScrollTo(y, dur, onDone) {
-    var myId = ++scrollAnimId;
-    var y0 = scrollY, dy = y - y0, st = performance.now(); autoScroll = true;
-    if (reduce) { scrollTo(0, y); autoScroll = false; openingProduct = false; if (onDone) onDone(); return; }
-    (function tick(now) {
-      if (!autoScroll || myId !== scrollAnimId) { if (myId === scrollAnimId) { openingProduct = false; if (onDone) onDone(); } return; }
-      var k = Math.min(1, (now - st) / dur);
-      var e = 1 - Math.pow(1 - k, 3); // easeOutCubic: instant response on frame 1, silky settle
-      scrollTo(0, Math.round(y0 + dy * e));
-      if (k < 1) requestAnimationFrame(tick); else { autoScroll = false; openingProduct = false; if (onDone) onDone(); }
-    })(st);
+    if (reduce) { scrollAnim.active = false; autoScroll = false; openingProduct = false; scrollTo(0, y); if (onDone) onDone(); return; }
+    var curY = scrollAnim.active ? (scrollAnim.y0 + (scrollAnim.y1 - scrollAnim.y0) * (1 - Math.pow(1 - Math.min(1, (performance.now() - scrollAnim.start) / Math.max(1, scrollAnim.dur)), 3))) : scrollY;
+    scrollAnim.active = true;
+    scrollAnim.y0 = curY;
+    scrollAnim.y1 = y;
+    scrollAnim.start = performance.now();
+    scrollAnim.dur = dur;
+    scrollAnim.onDone = onDone || null;
+    autoScroll = true;
   }
   // 1. Cinematic Preloader controller (0% -> 100% then triggers pedestals & S-wave intro)
   (function initPreloader() {
@@ -9690,7 +9711,7 @@ body.preloading .corner { opacity: 0; }
     })(pStart);
   })();
 
-  // Instant One-Scroll (Desktop) & One-Swipe (Mobile) Station Pager inside .journey
+  // Zero-Lag Ciao Energy Paging (Interrupt & Retarget) + Tap-to-Advance
   function getStations() {
     var nf = P[active >= 0 ? active : 0].reg.length;
     var st = [0];
@@ -9698,15 +9719,16 @@ body.preloading .corner { opacity: 0; }
     st.push(0.75, 0.95);
     return st;
   }
-  var pageLockUntil = 0;
-  function pageStep(dir) {
+  var pageGuardUntil = 0;
+  function pageStep(dir, bypassGuard) {
     var now = performance.now();
-    if (now < pageLockUntil) return true;
-    var r = journey.getBoundingClientRect();
-    var span = Math.max(1, r.height - vh);
-    var curP = -r.top / span;
+    if (!bypassGuard && now < pageGuardUntil) return true;
+    var span = Math.max(1, journeyHeight - vh);
+    // Use active target y1 so rapid retargeting advances cleanly without waiting for previous glide to finish
+    var refY = scrollAnim.active ? scrollAnim.y1 : scrollY;
+    var curP = (refY - journeyTop) / span;
     if (curP < -0.02 || curP > 0.98) return false;
-    if (curP >= 0.92 && dir > 0) return false; // let user scroll naturally into FAQ/Map
+    if (curP >= 0.92 && dir > 0) return false;
     if (curP <= 0.015 && dir < 0) return false;
     var stations = getStations(), curIdx = 0, bestD = 9;
     for (var i = 0; i < stations.length; i++) {
@@ -9715,43 +9737,53 @@ body.preloading .corner { opacity: 0; }
     }
     var nextIdx = Math.max(0, Math.min(stations.length - 1, curIdx + dir));
     if (nextIdx === curIdx) return false;
-    var dur = (curIdx === 0 || nextIdx === 0) ? 500 : 420;
-    pageLockUntil = now + dur + 30;
-    animateScrollTo(Math.max(0, Math.round(scrollY + r.top + stations[nextIdx] * span)), dur);
+    var dur = (curIdx === 0 || nextIdx === 0) ? 460 : 360;
+    pageGuardUntil = now + 170; // short anti-inertia guard only; allows instant retargeting
+    animateScrollTo(Math.max(0, Math.round(journeyTop + stations[nextIdx] * span)), dur);
     return true;
   }
-  // Desktop: single wheel tick immediately glides to next/prev station
+  // Desktop: instant single wheel tick glides smoothly
   addEventListener('wheel', function (e) {
     if (reduce || looping || dragging || openingProduct || handlingPop) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 4) return;
     if (e.target && e.target.closest && e.target.closest('.fact.on') && e.target.closest('.fact.on').scrollHeight > e.target.closest('.fact.on').clientHeight + 4) return;
-    if (pageStep(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+    if (pageStep(e.deltaY > 0 ? 1 : -1, false)) e.preventDefault();
   }, { passive: false });
-  // Mobile: any vertical swipe (short or long) immediately glides to next/prev station
+  // Mobile: 2px axis lock (Ciao Energy style) + instant glide on any vertical swipe
   var vTouch = null;
-  stageEl.addEventListener('touchstart', function (e) {
+  addEventListener('touchstart', function (e) {
     if (reduce || looping || openingProduct || handlingPop || e.touches.length !== 1) return;
+    if (e.target && e.target.closest && (e.target.closest('.menu') || e.target.closest('.hdr'))) return;
+    var span = Math.max(1, journeyHeight - vh), curP = (scrollY - journeyTop) / span;
+    if (curP < -0.02 || curP > 0.96) return;
     var t0t = e.touches[0];
     vTouch = { x: t0t.clientX, y: t0t.clientY, fired: false, axis: 0 };
   }, { passive: true });
-  stageEl.addEventListener('touchmove', function (e) {
+  addEventListener('touchmove', function (e) {
     if (!vTouch || e.touches.length !== 1) return;
     var t1t = e.touches[0], dx = t1t.clientX - vTouch.x, dy = t1t.clientY - vTouch.y;
-    if (vTouch.axis === 0 && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+    if (vTouch.axis === 0 && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
       vTouch.axis = Math.abs(dy) > Math.abs(dx) ? 2 : 1;
     }
     if (vTouch.axis !== 2) return;
-    var r = journey.getBoundingClientRect(), span = Math.max(1, r.height - vh), curP = -r.top / span;
+    var span = Math.max(1, journeyHeight - vh), curP = (scrollY - journeyTop) / span;
     var dir = dy < 0 ? 1 : -1;
     if ((curP >= 0.92 && dir > 0) || (curP <= 0.015 && dir < 0) || curP > 0.98) return;
     e.preventDefault();
-    if (!vTouch.fired && Math.abs(dy) > 22) {
+    if (!vTouch.fired && Math.abs(dy) > 14) {
       vTouch.fired = true;
-      pageStep(dir);
+      pageStep(dir, true);
     }
   }, { passive: false });
-  stageEl.addEventListener('touchend', function () { vTouch = null; }, { passive: true });
-  stageEl.addEventListener('touchcancel', function () { vTouch = null; }, { passive: true });
+  addEventListener('touchend', function () { vTouch = null; }, { passive: true });
+  addEventListener('touchcancel', function () { vTouch = null; }, { passive: true });
+  // Tap-to-Advance on open stage area while viewing product details (mirrors tapping the product)
+  stageEl.addEventListener('click', function (e) {
+    if (looping || performance.now() - clickBlock <= 260) return;
+    if (p < 0.12 || p >= 0.72) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, .rail, .fact')) return;
+    pageStep(1, true);
+  });
   function openProduct(i) {
     var cur = Math.round(target); go(i);
     loadCanBack(i);
