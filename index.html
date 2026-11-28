@@ -9341,6 +9341,7 @@ body.preloading .corner { opacity: 0; }
     });
 
     factEls = [].slice.call(facts.querySelectorAll('.fact'));
+    setTimeout(fitAll, 0);
     railBtns = [].slice.call(railEl.querySelectorAll('button'));
   }
 
@@ -9410,24 +9411,27 @@ body.preloading .corner { opacity: 0; }
     if (k === factIdx && !force) return;
     factIdx = k;
     factEls.forEach(function (e, i) { e.classList.toggle('on', i === k); });
-    if (k >= 0 && factEls[k]) requestAnimationFrame(function () { fitFact(factEls[k]); });
     railBtns.forEach(function (b) { b.classList.toggle('on', +b.dataset.f === k); });
   }
 
-  // Mobile: shrink card text until it fits (no inner scrolling = a swipe ALWAYS pages). Rare overflow -> JS-driven card scroll.
+  // Mobile: shrink card text once (2 layout reads) so it fits -> no inner scrolling, a swipe ALWAYS pages. Never runs during a transition.
   function fitFact(el) {
     if (!el) return;
     if (innerWidth >= 720) { el.style.removeProperty('--fz'); el.dataset.long = ''; return; }
-    var z = 1; el.style.setProperty('--fz', 1);
-    while (el.scrollHeight > el.clientHeight + 1 && z > 0.74) { z -= 0.04; el.style.setProperty('--fz', z.toFixed(2)); }
+    el.style.setProperty('--fz', 1);
+    var sh = el.scrollHeight, ch = el.clientHeight;
+    if (sh > ch + 1) el.style.setProperty('--fz', Math.max(0.74, (ch / sh) * 0.96).toFixed(2));
     el.dataset.long = el.scrollHeight > el.clientHeight + 1 ? '1' : '';
   }
-  addEventListener('resize', function () { factEls.forEach(function (e) { if (e.classList.contains('on')) fitFact(e); }); });
+  var lastFitW = 0, fitT = 0;
+  function fitAll() { lastFitW = innerWidth; factEls.forEach(fitFact); }
+  addEventListener('resize', function () { if (innerWidth === lastFitW) return; clearTimeout(fitT); fitT = setTimeout(fitAll, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(fitAll, 0); });
 
   var rotFor = [-8, -4, -7, -3];
   var lastFrameT = performance.now(), lastPos = 0, carVel = 0;
 
-  var scrollAnim = { active: false, y0: 0, y1: 0, start: 0, dur: 400, onDone: null };
+  var scrollAnim = { active: false, y0: 0, y1: 0, start: 0, dur: 400, onDone: null, real: true };
   var tapHintEl = $('tapHint');
   function frame(now) {
     var sy = scrollY;
@@ -9436,8 +9440,9 @@ body.preloading .corner { opacity: 0; }
       var ak = Math.min(1, (now - scrollAnim.start) / Math.max(1, scrollAnim.dur));
       var ae = 1 - Math.pow(1 - ak, 3);
       sy = scrollAnim.y0 + (scrollAnim.y1 - scrollAnim.y0) * ae;
-      scrollTo(0, Math.round(sy));
+      if (scrollAnim.real) scrollTo(0, Math.round(sy)); // virtual mode: stage is pinned, so no layout-thrashing scrollTo per frame
       if (ak >= 1) {
+        if (!scrollAnim.real) scrollTo(0, Math.round(scrollAnim.y1)); // one single real scroll at the end
         scrollAnim.active = false; autoScroll = false; openingProduct = false;
         var cb = scrollAnim.onDone; scrollAnim.onDone = null;
         if (cb) cb();
@@ -9535,7 +9540,7 @@ body.preloading .corner { opacity: 0; }
       if (!isVis) {
         if (!canHidden[i]) {
           el.style.display = 'none';
-          el.style.filter = '';
+          el.style.filter = ''; el._fs = '';
           canHidden[i] = true;
         }
         continue;
@@ -9587,11 +9592,14 @@ body.preloading .corner { opacity: 0; }
       var br = wH * hb + wSp * 1 + wSl * 1 + wSt * tb;
       var op = wH * ef + wSp * so + wSl * lo + wSt;
       var rot3d = (wH > 0.15 && !isA && Math.abs(hRotY) > 0.3) ? ' perspective(1100px) rotateY(' + hRotY.toFixed(2) + 'deg)' : '';
-      el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y + cy).toFixed(1) + 'px,0)' + rot3d + ' rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
-      el.style.opacity = op.toFixed(3);
-      el.style.filter = 'brightness(' + br.toFixed(3) + ')' + (isA && wH > 0.5 ? ' drop-shadow(0 0 26px ' + f.c + '77)' : '');
-      el.style.zIndex = Math.round(100 - ad * 10 + isA * 50);
-      el.style.pointerEvents = (isA && wSp > 0.3) ? 'auto' : ptrEvt;
+      var tf = 'translate3d(' + x.toFixed(1) + 'px,' + (y + cy).toFixed(1) + 'px,0)' + rot3d + ' rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+      var os = op.toFixed(3), fs = 'brightness(' + br.toFixed(3) + ')' + (isA && wH > 0.5 ? ' drop-shadow(0 0 26px ' + f.c + '77)' : '');
+      var zi = Math.round(100 - ad * 10 + isA * 50), pe = (isA && wSp > 0.3) ? 'auto' : ptrEvt;
+      if (el._tf !== tf) { el.style.transform = tf; el._tf = tf; }
+      if (el._os !== os) { el.style.opacity = os; el._os = os; }
+      if (el._fs !== fs) { el.style.filter = fs; el._fs = fs; }
+      if (el._zi !== zi) { el.style.zIndex = zi; el._zi = zi; }
+      if (el._pe !== pe) { el.style.pointerEvents = pe; el._pe = pe; }
     }
 
     // toggle back cover display only for the active product (O(1) instead of looping all 70)
@@ -9694,6 +9702,8 @@ body.preloading .corner { opacity: 0; }
   function animateScrollTo(y, dur, onDone) {
     if (reduce) { scrollAnim.active = false; autoScroll = false; openingProduct = false; scrollTo(0, y); if (onDone) onDone(); return; }
     var curY = scrollAnim.active ? (scrollAnim.y0 + (scrollAnim.y1 - scrollAnim.y0) * (1 - Math.pow(1 - Math.min(1, (performance.now() - scrollAnim.start) / Math.max(1, scrollAnim.dur)), 3))) : scrollY;
+    var span0 = Math.max(1, journeyHeight - vh), lo0 = journeyTop - 1, hi0 = journeyTop + span0 + 1;
+    scrollAnim.real = !(curY >= lo0 && curY <= hi0 && y >= lo0 && y <= hi0);
     scrollAnim.active = true;
     scrollAnim.y0 = curY;
     scrollAnim.y1 = y;
@@ -9773,50 +9783,50 @@ body.preloading .corner { opacity: 0; }
     if (e.target && e.target.closest && e.target.closest('.fact.on') && e.target.closest('.fact.on').scrollHeight > e.target.closest('.fact.on').clientHeight + 4) return;
     if (pageStep(e.deltaY > 0 ? 1 : -1, false)) e.preventDefault();
   }, { passive: false });
-  // Mobile paging (real phones). Rules that make it reliable:
-  //  1) nothing inside the stage can start a native pan (touch-action:none on .stage *), so the browser never steals the gesture
-  //  2) no inner scrolling card swallows the swipe (cards auto-fit; the rare overflow is scrolled by JS, only until its edge)
-  //  3) page on finger-up with a 24px threshold OR a short fast flick; touchcancel is treated as touchend
-  //  4) not disabled by prefers-reduced-motion (animateScrollTo already handles reduce by jumping instantly)
-  var vTouch = null, PAGE_PX = 24, FLICK_PX = 10, FLICK_V = 0.35;
+  // Mobile paging (real phones) - same structure as the reference's "#region Mobile Paging":
+  //  * listeners on WINDOW (capture) so no overlay/child can steal the swipe, touchmove is non-passive and prevents native pan from the first move
+  //  * the page change fires WHILE the finger is still moving (22px), not after it lifts; a short fast flick (9px) or touchcancel also fires
+  //  * cards never scroll natively; text auto-fits (rare overflow is scrolled by JS only until its edge)
+  var vTouch = null, FIRE_PX = 22, FLICK_PX = 9, FLICK_V = 0.3;
   function canPageNow() {
     var span = Math.max(1, journeyHeight - vh), refY = scrollAnim.active ? scrollAnim.y1 : scrollY;
     var cp = (refY - journeyTop) / span;
     return cp >= -0.02 && cp <= 0.98;
   }
-  stageEl.addEventListener('touchstart', function (e) {
+  function vtFire(dir) { clickBlock = performance.now(); pageStep(dir, true); }
+  addEventListener('touchstart', function (e) {
     if (looping || openingProduct || handlingPop || e.touches.length !== 1) { vTouch = null; return; }
-    if (e.target && e.target.closest && e.target.closest('.menu, .hdr')) { vTouch = null; return; }
+    var tg = e.target;
+    if (tg && tg.closest && tg.closest('.menu, input, textarea, select')) { vTouch = null; return; }
     var t = e.touches[0];
-    vTouch = { x: t.clientX, y: t.clientY, lx: t.clientX, ly: t.clientY, t0: performance.now(), axis: 0, cardMoved: false,
-               card: e.target && e.target.closest ? e.target.closest('.fact.on') : null, ok: canPageNow() };
-  }, { passive: true });
-  stageEl.addEventListener('touchmove', function (e) {
-    if (!vTouch || e.touches.length !== 1) return;
+    vTouch = { x: t.clientX, y: t.clientY, ly: t.clientY, t0: performance.now(), axis: 0, fired: false, cardMoved: false,
+               card: tg && tg.closest ? tg.closest('.fact.on') : null, ok: canPageNow() };
+  }, { passive: true, capture: true });
+  addEventListener('touchmove', function (e) {
+    if (!vTouch || !vTouch.ok || e.touches.length !== 1) return;
     var t = e.touches[0], dx = t.clientX - vTouch.x, dy = t.clientY - vTouch.y, step = t.clientY - vTouch.ly;
-    vTouch.lx = t.clientX; vTouch.ly = t.clientY;
-    if (vTouch.axis === 0 && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) vTouch.axis = Math.abs(dy) > Math.abs(dx) ? 2 : 1;
-    if (vTouch.axis !== 2 || !vTouch.ok) return;
+    vTouch.ly = t.clientY;
+    if (vTouch.axis === 0 && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) vTouch.axis = Math.abs(dy) > Math.abs(dx) ? 2 : 1;
+    if (vTouch.axis === 1) return;              // horizontal = carousel (pointer events), leave it alone
+    if (e.cancelable) e.preventDefault();       // axis 0 or 2: never let the browser start a native pan
+    if (vTouch.axis !== 2) return;
     var c = vTouch.card;
-    if (c && c.dataset.long === '1') { // only when text still overflows after auto-fit: scroll it by hand until its edge
+    if (c && c.dataset.long === '1') {
       var atTop = c.scrollTop <= 1, atBot = c.scrollTop + c.clientHeight >= c.scrollHeight - 2;
       if ((step < 0 && !atBot) || (step > 0 && !atTop)) { c.scrollTop -= step; vTouch.cardMoved = true; }
     }
-    if (e.cancelable) e.preventDefault();
-  }, { passive: false });
+    if (!vTouch.fired && !vTouch.cardMoved && Math.abs(dy) >= FIRE_PX) { vTouch.fired = true; vtFire(dy < 0 ? 1 : -1); }
+  }, { passive: false, capture: true });
   function vtEnd(e) {
     if (!vTouch) return;
     var vt = vTouch; vTouch = null;
-    if (vt.axis !== 2 || !vt.ok || vt.cardMoved) return;
+    if (!vt.ok || vt.axis !== 2 || vt.fired || vt.cardMoved) return;
     var endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : vt.ly;
     var delta = endY - vt.y, ad = Math.abs(delta), v = ad / Math.max(1, performance.now() - vt.t0);
-    if (ad >= PAGE_PX || (ad >= FLICK_PX && v >= FLICK_V)) {
-      clickBlock = performance.now();
-      pageStep(delta < 0 ? 1 : -1, true);
-    }
+    if (ad >= FLICK_PX && v >= FLICK_V) vtFire(delta < 0 ? 1 : -1);
   }
-  stageEl.addEventListener('touchend', vtEnd, { passive: true });
-  stageEl.addEventListener('touchcancel', vtEnd, { passive: true });
+  addEventListener('touchend', vtEnd, { passive: true, capture: true });
+  addEventListener('touchcancel', vtEnd, { passive: true, capture: true });
   // Tap-to-Advance on open stage area while viewing product details (mirrors tapping the product)
   stageEl.addEventListener('click', function (e) {
     if (looping || performance.now() - clickBlock <= 260) return;
