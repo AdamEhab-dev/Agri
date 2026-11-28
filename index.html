@@ -9783,50 +9783,53 @@ body.preloading .corner { opacity: 0; }
     if (e.target && e.target.closest && e.target.closest('.fact.on') && e.target.closest('.fact.on').scrollHeight > e.target.closest('.fact.on').clientHeight + 4) return;
     if (pageStep(e.deltaY > 0 ? 1 : -1, false)) e.preventDefault();
   }, { passive: false });
-  // Mobile paging (real phones) - same structure as the reference's "#region Mobile Paging":
-  //  * listeners on WINDOW (capture) so no overlay/child can steal the swipe, touchmove is non-passive and prevents native pan from the first move
-  //  * the page change fires WHILE the finger is still moving (22px), not after it lifts; a short fast flick (9px) or touchcancel also fires
-  //  * cards never scroll natively; text auto-fits (rare overflow is scrolled by JS only until its edge)
-  var vTouch = null, FIRE_PX = 22, FLICK_PX = 9, FLICK_V = 0.3;
+  // Mobile paging (real phones): the page change fires the INSTANT the finger starts moving vertically (7px), whatever the swipe length.
+  // Two redundant sources feed the same gesture (touch events + pointer events), so a missed/cancelled event on one device can't lose the swipe.
+  var G = null, FIRE_PX = 7;
   function canPageNow() {
     var span = Math.max(1, journeyHeight - vh), refY = scrollAnim.active ? scrollAnim.y1 : scrollY;
     var cp = (refY - journeyTop) / span;
     return cp >= -0.02 && cp <= 0.98;
   }
-  function vtFire(dir) { clickBlock = performance.now(); pageStep(dir, true); }
+  function gBegin(x, y, tg) {
+    var now = performance.now();
+    if (G && !G.ended && now - G.t0 < 80) return;          // same physical touch already registered by the other source
+    if (looping || openingProduct || handlingPop) { G = null; return; }
+    if (tg && tg.closest && tg.closest('.menu, input, textarea, select')) { G = null; return; }
+    G = { x: x, y: y, ly: y, t0: now, axis: 0, fired: false, ended: false, cardMoved: false,
+          card: tg && tg.closest ? tg.closest('.fact.on') : null, ok: canPageNow() };
+  }
+  function gMove(x, y, e) {
+    if (!G || G.ended || !G.ok) return;
+    var dx = x - G.x, dy = y - G.y, step = y - G.ly; G.ly = y;
+    if (G.axis === 0 && (Math.abs(dx) > FIRE_PX || Math.abs(dy) > FIRE_PX)) G.axis = Math.abs(dy) > Math.abs(dx) ? 2 : 1;
+    if (G.axis === 1) return;                               // horizontal = carousel, leave it alone
+    if (e && e.cancelable && e.type === 'touchmove') e.preventDefault(); // never let the browser start a native pan
+    if (G.axis !== 2 || G.fired) return;
+    var c = G.card;
+    if (c && c.dataset.long === '1') {                      // rare: text still overflows after auto-fit -> scroll it by hand until its edge
+      var atTop = c.scrollTop <= 1, atBot = c.scrollTop + c.clientHeight >= c.scrollHeight - 2;
+      if ((step < 0 && !atBot) || (step > 0 && !atTop)) { c.scrollTop -= step; G.cardMoved = true; return; }
+    }
+    if (G.cardMoved) return;
+    G.fired = true; clickBlock = performance.now();
+    pageStep(dy < 0 ? 1 : -1, true);
+  }
+  function gEnd() { if (G) G.ended = true; }
   addEventListener('touchstart', function (e) {
-    if (looping || openingProduct || handlingPop || e.touches.length !== 1) { vTouch = null; return; }
-    var tg = e.target;
-    if (tg && tg.closest && tg.closest('.menu, input, textarea, select')) { vTouch = null; return; }
-    var t = e.touches[0];
-    vTouch = { x: t.clientX, y: t.clientY, ly: t.clientY, t0: performance.now(), axis: 0, fired: false, cardMoved: false,
-               card: tg && tg.closest ? tg.closest('.fact.on') : null, ok: canPageNow() };
+    if (e.touches.length !== 1) { gEnd(); return; }
+    gBegin(e.touches[0].clientX, e.touches[0].clientY, e.target);
   }, { passive: true, capture: true });
   addEventListener('touchmove', function (e) {
-    if (!vTouch || !vTouch.ok || e.touches.length !== 1) return;
-    var t = e.touches[0], dx = t.clientX - vTouch.x, dy = t.clientY - vTouch.y, step = t.clientY - vTouch.ly;
-    vTouch.ly = t.clientY;
-    if (vTouch.axis === 0 && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) vTouch.axis = Math.abs(dy) > Math.abs(dx) ? 2 : 1;
-    if (vTouch.axis === 1) return;              // horizontal = carousel (pointer events), leave it alone
-    if (e.cancelable) e.preventDefault();       // axis 0 or 2: never let the browser start a native pan
-    if (vTouch.axis !== 2) return;
-    var c = vTouch.card;
-    if (c && c.dataset.long === '1') {
-      var atTop = c.scrollTop <= 1, atBot = c.scrollTop + c.clientHeight >= c.scrollHeight - 2;
-      if ((step < 0 && !atBot) || (step > 0 && !atTop)) { c.scrollTop -= step; vTouch.cardMoved = true; }
-    }
-    if (!vTouch.fired && !vTouch.cardMoved && Math.abs(dy) >= FIRE_PX) { vTouch.fired = true; vtFire(dy < 0 ? 1 : -1); }
+    if (e.touches.length !== 1) return;
+    gMove(e.touches[0].clientX, e.touches[0].clientY, e);
   }, { passive: false, capture: true });
-  function vtEnd(e) {
-    if (!vTouch) return;
-    var vt = vTouch; vTouch = null;
-    if (!vt.ok || vt.axis !== 2 || vt.fired || vt.cardMoved) return;
-    var endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : vt.ly;
-    var delta = endY - vt.y, ad = Math.abs(delta), v = ad / Math.max(1, performance.now() - vt.t0);
-    if (ad >= FLICK_PX && v >= FLICK_V) vtFire(delta < 0 ? 1 : -1);
-  }
-  addEventListener('touchend', vtEnd, { passive: true, capture: true });
-  addEventListener('touchcancel', vtEnd, { passive: true, capture: true });
+  addEventListener('touchend', gEnd, { passive: true, capture: true });
+  addEventListener('touchcancel', gEnd, { passive: true, capture: true });
+  addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && e.isPrimary) gBegin(e.clientX, e.clientY, e.target); }, { passive: true, capture: true });
+  addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.isPrimary) gMove(e.clientX, e.clientY, null); }, { passive: true, capture: true });
+  addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') gEnd(); }, { passive: true, capture: true });
+  addEventListener('pointercancel', function (e) { if (e.pointerType === 'touch') gEnd(); }, { passive: true, capture: true });
   // Tap-to-Advance on open stage area while viewing product details (mirrors tapping the product)
   stageEl.addEventListener('click', function (e) {
     if (looping || performance.now() - clickBlock <= 260) return;
