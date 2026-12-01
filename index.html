@@ -157,6 +157,29 @@ a { color: inherit; }
   transform: scale(1);
 }
 .gs { position: absolute; left: 6%; right: 6%; bottom: -.05em; height: .14em; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.7), transparent 70%); pointer-events: none; }
+/* Packshot glossy glass studio table + mirrored reflections */
+.pack-table {
+  position: absolute; left: 0; right: 0; top: 44%; bottom: 0; z-index: 1; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(ellipse 46% 36% at 50% 44%, color-mix(in srgb, var(--fc) 24%, transparent), transparent 72%),
+    radial-gradient(ellipse 78% 42% at 50% 24%, rgba(255,255,255,.045), transparent 70%),
+    linear-gradient(180deg, transparent 0%, rgba(255,255,255,.03) 26%, rgba(16,22,20,.28) 48%, rgba(5,7,7,.78) 80%, #020303 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 32%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 32%);
+}
+.pack-table::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 56% 18% at 50% 44%, rgba(0,0,0,.52), transparent 76%);
+}
+.stage.is-packshot .can .c-front {
+  -webkit-box-reflect: below -0.025em linear-gradient(to bottom, transparent 58%, rgba(0,0,0,.07) 78%, rgba(0,0,0,.30) 100%);
+}
+.stage.is-packshot .can .gs {
+  left: -6%; right: -6%; bottom: -.065em; height: .19em;
+  background:
+    radial-gradient(ellipse 68% 52% at 50% 42%, rgba(0,0,0,.92), transparent 72%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, rgba(0,0,0,.56), transparent 76%);
+}
 
 /* foil pouch, drawn in CSS (no photo supplied for this pack) */
 .pouch { position: absolute; inset: 0; border-radius: .07em / .045em; overflow: hidden;
@@ -194,13 +217,27 @@ a { color: inherit; }
 
 /* spotlight panels */
 .facts { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 3; }
-.fact { position: absolute; right: clamp(20px, 6vw, 90px); top: 50%; width: min(35vw, 460px); max-height: 82vh; overflow-y: auto; transform: translateY(-46%); opacity: 0; transition: opacity .18s ease, transform .3s cubic-bezier(.2,1.4,.4,1); pointer-events: none; direction: rtl; text-align: right; text-shadow: 0 1px 6px rgba(0,0,0,.55); }
-.fact.on { opacity: 1; transform: translateY(-50%); }
+.fact { position: absolute; right: clamp(20px, 6vw, 90px); top: 50%; width: min(35vw, 460px); max-height: 82vh; overflow-y: auto; transform: translateY(-50%); opacity: 0; visibility: hidden; transition: opacity .24s ease .26s, visibility 0s .5s; pointer-events: none; direction: rtl; text-align: right; text-shadow: 0 1px 6px rgba(0,0,0,.55); }
+.fact.on { opacity: 1; visibility: visible; transition: opacity .14s ease 0s, visibility 0s 0s; }
+/* Ciao Energy Masked SplitText Reveal (words-mask & lines-mask: 115% -> 0% -> -115%, power3.out) */
+.fact .mk { display: inline-block; overflow: clip; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.fact p.mk, .fact .mk-block { display: block; overflow: clip; }
+.fact .mk-in { display: inline-block; transform: translate3d(0, 118%, 0); transition: transform .52s cubic-bezier(.215,.61,.355,1) var(--od, 0ms); }
+.fact p.mk > .mk-in, .fact .specs dt > .mk-in, .fact .specs dd > .mk-in { display: block; }
+.fact.on .mk-in { transform: translate3d(0, 0, 0); transition: transform .64s cubic-bezier(.215,.61,.355,1) var(--d, 0ms); }
+.fact.past .mk-in { transform: translate3d(0, -118%, 0); transition: transform .48s cubic-bezier(.215,.61,.355,1) var(--od, 0ms); }
+.fact .specs div { overflow: clip; border-bottom-color: rgba(255,255,255,0); transition: border-color .35s ease; }
+.fact.on .specs div { border-bottom-color: rgba(255,255,255,.2); transition: border-color .45s ease var(--d, 80ms); }
+.fact .specs { border-top-color: rgba(255,255,255,0); transition: border-color .35s ease; }
+.fact.on .specs { border-top-color: rgba(255,255,255,.2); transition: border-color .45s ease .08s; }
+@media (prefers-reduced-motion: reduce) {
+  .fact .mk-in, .fact.on .mk-in, .fact.past .mk-in { transform: none; transition: none; }
+}
 .fact .chip { display: inline-block; margin-bottom: 14px; padding: 2px 12px; font-size: 13px; font-weight: 700; color: #07100a; background: color-mix(in srgb, var(--fc) 62%, #fff); border-radius: 3px; }
 .fact h2 { margin: 0 0 16px; font-size: clamp(34px, 4.3vw, 66px); }
 .fact p { margin: 0 0 16px; max-width: 32ch; font-weight: 400; font-size: clamp(15px, 1.2vw, 18px); color: rgba(255,255,255,.9); }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tags span { padding: 3px 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; font-size: 13px; font-weight: 600; }
+.tags .mk-in { padding: 3px 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; font-size: 13px; font-weight: 600; }
 .specs { margin: 0; display: grid; gap: 0; border-top: 1px solid rgba(255,255,255,.2); }
 .specs div { display: grid; grid-template-columns: 7.5em 1fr; gap: 14px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.2); align-items: baseline; }
 .specs.compact div { padding: 7px 0; gap: 10px; }
@@ -703,6 +740,7 @@ body.preloading .corner { opacity: 0; }
       </svg>
     </div>
     <div class="slogan" id="slogan" aria-hidden="true"><div class="disp" id="sl1">أرض أغنى</div><div class="disp" id="sl2">محصول أوفر</div></div>
+    <div class="pack-table" id="packTable" aria-hidden="true"></div>
     <div class="can-layer" id="cans"></div>
     <div class="shade" id="shade"></div>
     <div class="hud" id="hud">
@@ -794,6 +832,7 @@ body.preloading .corner { opacity: 0; }
 <script>
 (function () {
   // Demo content. Names, sizes and values are examples built from the client's spec sheet.
+  /* PRODUCTS_DATA_START */
   var P = [
     {
         "k": "deja",
@@ -922,10 +961,10 @@ body.preloading .corner { opacity: 0; }
                 0.09
             ],
             [
-                0.68,
-                0.255,
-                0.36,
-                0.04
+                0.646,
+                0.276,
+                0.384,
+                0.06
             ],
             [
                 0.68,
@@ -934,7 +973,7 @@ body.preloading .corner { opacity: 0; }
                 0.13
             ],
             [
-                0.68,
+                0.635,
                 0.515,
                 0.36,
                 0.05
@@ -1045,7 +1084,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.68,
             0.48
-        ]
+        ],
+        "exactSpot": true
     },
     {
         "k": "area",
@@ -1274,10 +1314,10 @@ body.preloading .corner { opacity: 0; }
                 0.045
             ],
             [
-                0.5,
-                0.47,
-                0.44,
-                0.115
+                0.463,
+                0.467,
+                0.446,
+                0.105
             ],
             [
                 0.5,
@@ -1396,7 +1436,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.54
-        ]
+        ],
+        "exactSpot": true
     },
     {
         "k": "curforco",
@@ -9226,13 +9267,14 @@ body.preloading .corner { opacity: 0; }
         ]
     }
 ];
+  /* PRODUCTS_DATA_END */
   var n = P.length;
   var $ = function (id) { return document.getElementById(id); };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
   var cansEl = $('cans'), dot = $('dot'), flavWrap = $('flavname'), flavSpan = flavWrap.querySelector('span'), flavSub = flavWrap.querySelector('small');
   var tint = $('tint'), burst = $('burst'), glow = $('glow'), hud = $('hud'), facts = $('facts'), slogan = $('slogan');
-  var shade = $('shade'), discTop = $('discTop'), discBot = $('discBot'), conicGlow = $('conicGlow'), journey = $('journey'), hintEl = document.querySelector('.hint');
+  var shade = $('shade'), discTop = $('discTop'), discBot = $('discBot'), conicGlow = $('conicGlow'), packTable = $('packTable'), journey = $('journey'), hintEl = document.querySelector('.hint'), isPackMode = false;
   var conicRot = 0;
   var progressEl = $('progress'), progFillEl = $('progFill'), progHeadEl = $('progHead'), sl1El = $('sl1'), sl2El = $('sl2'), stageEl = $('stage');
   var factEls = [].slice.call(document.querySelectorAll('.fact'));
@@ -9318,20 +9360,42 @@ body.preloading .corner { opacity: 0; }
     var totalPanels = f.panels.length + 1;
     // Remove old dynamic articles
     [].slice.call(facts.querySelectorAll('.fact')).forEach(function (el) { el.remove(); });
+    var maskWords = function (txt, baseMs, stepMs) {
+      var wi = 0;
+      return String(txt || '').split('<br>').map(function (line) {
+        return line.trim().split(/\s+/).filter(Boolean).map(function (w) {
+          var d = baseMs + wi * stepMs, od = wi * 18;
+          wi++;
+          return '<span class="mk"><span class="mk-in" style="--d:' + d + 'ms;--od:' + od + 'ms">' + w + '</span></span>';
+        }).join(' ');
+      }).join('<br>');
+    };
     var rows = function (a) {
       var cls = a.length >= 5 ? 'specs compact' : 'specs';
-      return '<dl class="' + cls + '">' + a.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
+      return '<dl class="' + cls + '">' + a.map(function (r, ri) {
+        var d = 120 + ri * 65, od = ri * 30;
+        return '<div style="--d:' + d + 'ms"><dt><span class="mk-in" style="--d:' + d + 'ms;--od:' + od + 'ms">' + r[0] + '</span></dt><dd><span class="mk-in" style="--d:' + (d + 25) + 'ms;--od:' + (od + 15) + 'ms">' + r[1] + '</span></dd></div>';
+      }).join('') + '</dl>';
     };
     var art0 = document.createElement('article');
     art0.className = 'fact'; art0.dataset.i = '0';
-    art0.innerHTML = '<span class="chip">منتج ' + (idx + 1) + ' من ' + n + '</span><h2 class="disp">' + f.l1 + '<br>' + f.l2 + '</h2><p>' + f.intro + '</p><div class="tags">' + f.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>';
+    art0.innerHTML =
+      '<span class="mk"><span class="chip mk-in" style="--d:0ms;--od:0ms">منتج ' + (idx + 1) + ' من ' + n + '</span></span>' +
+      '<h2 class="disp">' + maskWords(f.l1 + '<br>' + f.l2, 35, 38) + '</h2>' +
+      '<p class="mk"><span class="mk-in" style="--d:140ms;--od:35ms">' + f.intro + '</span></p>' +
+      '<div class="tags">' + f.tags.map(function (t, ti) {
+        return '<span class="mk"><span class="mk-in" style="--d:' + (180 + ti * 45) + 'ms;--od:' + (40 + ti * 20) + 'ms">' + t + '</span></span>';
+      }).join('') + '</div>';
     facts.insertBefore(art0, railEl);
 
     railEl.innerHTML = '';
     f.panels.forEach(function (pa, j) {
       var art = document.createElement('article');
       art.className = 'fact'; art.dataset.i = String(j + 1);
-      art.innerHTML = '<span class="chip">' + f.l1 + '</span><h2 class="disp">' + pa[0] + '</h2>' + rows(pa[1]);
+      art.innerHTML =
+        '<span class="mk"><span class="chip mk-in" style="--d:0ms;--od:0ms">' + f.l1 + '</span></span>' +
+        '<h2 class="disp">' + maskWords(pa[0], 35, 38) + '</h2>' +
+        rows(pa[1]);
       facts.insertBefore(art, railEl);
 
       var btn = document.createElement('button');
@@ -9419,7 +9483,10 @@ body.preloading .corner { opacity: 0; }
   function setFact(k, force) {
     if (k === factIdx && !force) return;
     factIdx = k;
-    factEls.forEach(function (e, i) { e.classList.toggle('on', i === k); });
+    factEls.forEach(function (e, i) {
+      e.classList.toggle('on', i === k);
+      e.classList.toggle('past', k >= 0 && i < k);
+    });
     railBtns.forEach(function (b) { b.classList.toggle('on', +b.dataset.f === k); });
   }
 
@@ -9543,7 +9610,7 @@ body.preloading .corner { opacity: 0; }
     var zs = zsFull + (zsSpec - zsFull) * spotOn;
     var Fx = mob ? vw * 0.5 : vw * 0.34;
     var Fy = mob ? vh * (0.40 - 0.08 * spotOn) : vh * 0.5;
-    var ia = Math.min(maxFact, Math.floor(rf)), ib = Math.min(maxFact, ia + 1), fr = Math.min(1, rf - ia), ra = fa.reg[ia], rb = fa.reg[ib];
+    var ia = Math.min(maxFact, Math.max(1, Math.floor(rf))), ib = Math.min(maxFact, Math.max(1, Math.floor(rf) + 1)), fr = rf < 1 ? 0 : Math.min(1, rf - ia), ra = fa.reg[ia] || fa.reg[0], rb = fa.reg[ib] || ra;
     var R = [0, 1, 2, 3].map(function (j) { return ra[j] + (rb[j] - ra[j]) * fr; });
     var curLc = (fa.imgBack && fa.lcBack && rf > 0.5) ? fa.lcBack : fa.lc;
     // Center angled sacks on their printed text face (0.85 bias) while keeping wide flat bottles safely centered (0.25 bias)
@@ -9613,9 +9680,10 @@ body.preloading .corner { opacity: 0; }
       var pu = -dRaw;
       var pSign = pu < 0 ? -1 : (pu > 0 ? 1 : 0);
       var tx = pSign * Math.pow(ad, 0.90) * vw * (mob ? 0.165 : 0.088);
-      var ty = vh * 0.045 - ad * vh * (mob ? 0.022 : 0.024);
       var tr = 0;
       var ts = (mob ? 0.80 : 1.06) * Math.pow(0.875, Math.min(ad, 7));
+      var floorY = vh * (mob ? 0.20 : 0.22) - Math.pow(ad, 0.85) * vh * (mob ? 0.028 : 0.025);
+      var ty = floorY - (base * ts) * 0.5;
       var tb = 0.36 + 0.64 * Math.pow(0.80, Math.min(ad, 7));
       var tEf = 1 - smooth(pLim - 1.3, pLim - 0.05, ad);
 
@@ -9649,8 +9717,8 @@ body.preloading .corner { opacity: 0; }
 
     shade.style.opacity = (wSp * spotOn).toFixed(3);
     shade.style.setProperty('--lx', Lx.toFixed(1) + 'px'); shade.style.setProperty('--ly', Ly.toFixed(1) + 'px');
-    shade.style.setProperty('--rx', Math.max(R[2] * cw0 * zs * 1.7, vw * (mob ? 0.3 : 0.12)).toFixed(1) + 'px');
-    shade.style.setProperty('--ry', Math.max(R[3] * ch0 * zs * 1.9, vh * 0.2).toFixed(1) + 'px');
+    shade.style.setProperty('--rx', Math.max(R[2] * cw0 * zs * 1.7, fa.exactSpot ? 28 : vw * (mob ? 0.3 : 0.12)).toFixed(1) + 'px');
+    shade.style.setProperty('--ry', Math.max(R[3] * ch0 * zs * 1.9, fa.exactSpot ? 24 : vh * 0.2).toFixed(1) + 'px');
     hintEl.style.opacity = p < 0.5 ? '' : '0';
     var hudOp = pastJourney ? smooth(0.45, 0.92, tailP) : wH;
     hud.style.opacity = hudOp.toFixed(3);
@@ -9668,6 +9736,9 @@ body.preloading .corner { opacity: 0; }
     tint.style.opacity = (wSp + wSl * 0.35).toFixed(3);
     burst.style.opacity = wSl.toFixed(3);
     glow.style.opacity = (0.5 * wH + 0.25 * wSt).toFixed(3);
+    if (packTable) packTable.style.opacity = wSt.toFixed(3);
+    var wantPack = wSt > 0.2;
+    if (wantPack !== isPackMode) { isPackMode = wantPack; stageEl.classList.toggle('is-packshot', isPackMode); }
     if (conicGlow) conicGlow.style.opacity = ((mob ? 0.22 : 0.28) * wH + 0.14 * wSp).toFixed(3);
     facts.style.opacity = Math.min(1, wSp * 1.2).toFixed(3);
     facts.style.visibility = wSp < 0.04 ? 'hidden' : 'visible';
