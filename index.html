@@ -128,8 +128,22 @@ a { color: inherit; }
   .disc.dbot { bottom: -4px; width: min(375px, 90vw); height: min(192px, 46vw); }
 }
 
+/* Clean focused lamp emission inside top & bottom metallic pedestals (Ciao Energy spot1 & spot2 feel) */
+.disc.dtop::after {
+  content: ""; position: absolute; left: 50%; bottom: -28%; width: 78%; height: 70%;
+  transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse 65% 60% at 50% 25%, rgba(255,255,255,.26), color-mix(in srgb, var(--fc) 22%, rgba(255,255,255,.08)) 48%, transparent 76%);
+  mix-blend-mode: screen;
+}
+.disc.dbot::after {
+  content: ""; position: absolute; left: 50%; top: -18%; width: 84%; height: 74%;
+  transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse 66% 58% at 50% 62%, rgba(255,255,255,.28), color-mix(in srgb, var(--fc) 32%, rgba(255,255,255,.08)) 50%, transparent 78%);
+  mix-blend-mode: screen;
+}
+
 .can-layer { position: absolute; inset: 0; z-index: 1; }
-.stage-3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .18s ease; }
+.stage-3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; }
 .stage-3d.on { opacity: 1; }
 /* spotlight: everything is shaded except one lit area that follows the current info block */
 .shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; --lx: 50%; --ly: 50%; --rx: 300px; --ry: 200px;
@@ -9491,6 +9505,8 @@ body.preloading .corner { opacity: 0; }
   var canFrontImgs = new Array(n), canBackImgs = new Array(n);
   var frontLoaded = new Array(n), backLoaded = new Array(n), canHidden = new Array(n);
   var lastPreloadIdx = -1, initialLoaded = false;
+  window.__setCan3DSnap = function (i, dataUrl) { if (canFrontImgs[i] && dataUrl) { frontLoaded[i] = true; canFrontImgs[i].src = dataUrl; } };
+  window.__onM3DReady = function () { lastPreloadIdx = -1; preloadWindow(active >= 0 ? active : 0); };
 
   var cans = P.map(function (f, i) {
     var el = document.createElement('div');
@@ -9526,6 +9542,9 @@ body.preloading .corner { opacity: 0; }
 
   function loadCanFront(i, highPriority) {
     i = ((i % n) + n) % n;
+    if (P[i].model3d && window.__M3D) {
+      window.__M3D.ensure(P[i].model3d, i, P[i].frontRotY || 0, P[i].c, P[i].ar);
+    }
     if (frontLoaded[i] || !P[i].img) return;
     frontLoaded[i] = true;
     var img = canFrontImgs[i];
@@ -9547,9 +9566,13 @@ body.preloading .corner { opacity: 0; }
     lastPreloadIdx = centerIdx;
     loadCanFront(centerIdx, !initialLoaded);
     initialLoaded = true;
+    if (P[centerIdx].model3d && window.__M3D) window.__M3D.ensure(P[centerIdx].model3d, centerIdx, P[centerIdx].frontRotY || 0, P[centerIdx].c, P[centerIdx].ar);
     for (var d = 1; d <= 3; d++) {
       loadCanFront(centerIdx + d, false);
       loadCanFront(centerIdx - d, false);
+      var iR = ((centerIdx + d) % n + n) % n, iL = ((centerIdx - d) % n + n) % n;
+      if (P[iR].model3d && window.__M3D) window.__M3D.ensure(P[iR].model3d, iR, P[iR].frontRotY || 0, P[iR].c, P[iR].ar);
+      if (P[iL].model3d && window.__M3D) window.__M3D.ensure(P[iL].model3d, iL, P[iL].frontRotY || 0, P[iL].c, P[iL].ar);
     }
   }
 
@@ -9830,8 +9853,9 @@ body.preloading .corner { opacity: 0; }
     var Lx = Fx + oR[0] - oC[0], Ly = Fy + oR[1] - oC[1];
     var ptrEvt = wH > 0.6 ? 'auto' : 'none';
     var m3dApi = window.__M3D;
-    if (fa.model3d && m3dApi) m3dApi.ensure(fa.model3d);
-    var use3D = !!(fa.model3d && m3dApi && m3dApi.isReady(fa.model3d));
+    if (fa.model3d && m3dApi) m3dApi.ensure(fa.model3d, idx, fa.frontRotY || 0, fa.c, fa.ar);
+    var in3DPhase = (wSp + wSl) > 0.12 && wH < 0.88 && wSt < 0.88;
+    var use3D = !!(in3DPhase && fa.model3d && m3dApi && m3dApi.isReady(fa.model3d));
     var aX = 0, aY = 0, aRot = 0, aSc = 1, aOp = 0, aBr = 1, aBase = ch0;
     for (var i = 0; i < n; i++) {
       var isA = i === idx ? 1 : 0;
@@ -9877,7 +9901,7 @@ body.preloading .corner { opacity: 0; }
       // Dynamic poise along the wave slope + momentum lean during swipe/switch
       var hr = -8.5 + Math.cos(u * waveFreq) * 4.2 - carVel * 1.6 * (0.4 + 0.6 * ha);
       var hs = (0.86 / (1 + absDH * 0.075)) + 0.36 * Math.pow(ha, 1.25);
-      var hb = 0.16 + 0.28 / (1 + absDH * 0.85) + 0.56 * Math.pow(ha, 1.35);
+      var hb = 0.07 + 0.22 / (1 + absDH * 0.90) + 0.80 * Math.pow(ha, 2.0);
       var hRotY = (u * (mob ? -10 : -8.5) + mx * 12 * ha) * wH;
       var ef = 1 - smooth(mob ? 1.95 : 3.25, visLim - 0.05, absDH); // edge fade: wrap-around happens while invisible
       // spotlight
@@ -9907,7 +9931,9 @@ body.preloading .corner { opacity: 0; }
       var rot3d = (wH > 0.15 && !isA && Math.abs(hRotY) > 0.3) ? ' perspective(1100px) rotateY(' + hRotY.toFixed(2) + 'deg)' : '';
       var tf = 'translate3d(' + x.toFixed(1) + 'px,' + (y + cy).toFixed(1) + 'px,0)' + rot3d + ' rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
       if (isA) { aX = x; aY = y + cy; aRot = rot; aSc = sc; aOp = op; aBr = br; aBase = base; }
-      var os = (isA && use3D) ? '0' : op.toFixed(3), fs = 'brightness(' + br.toFixed(3) + ')' + (isA && wH > 0.5 ? ' drop-shadow(0 0 26px ' + f.c + '77)' : '');
+      var glowA = Math.round(Math.pow(ha, 2.4) * wH * 42);
+      var ct = 1 + (0.12 * (1 - ha) + 0.03 * ha) * wH;
+      var os = (isA && use3D) ? '0' : op.toFixed(3), fs = 'brightness(' + br.toFixed(3) + ') contrast(' + ct.toFixed(3) + ')' + (glowA > 4 ? ' drop-shadow(0 0 18px ' + f.c + glowA.toString(16).padStart(2, '0') + ')' : '');
       var zi = Math.round(100 - ad * 10 + isA * 50), pe = (isA && wSp > 0.3) ? 'auto' : ptrEvt;
       if (el._tf !== tf) { el.style.transform = tf; el._tf = tf; }
       if (el._os !== os) { el.style.opacity = os; el._os = os; }
@@ -9918,11 +9944,12 @@ body.preloading .corner { opacity: 0; }
 
     // Hybrid 3D GLB sync with Ciao Energy spin choreography (0° hero -> 180°/custom details -> 360° slogan spin -> upright packshot)
     if (use3D) {
+      var fRot = (fa.frontRotY != null) ? +fa.frontRotY : 0;
       var dA = (ra && ra.length >= 5) ? +ra[4] : 180;
       var dB = (rb && rb.length >= 5) ? +rb[4] : dA;
-      var spRotY = rf < 1 ? smooth(0.06, 0.88, rf) * dA : dA + (dB - dA) * fr;
-      var slSpin = 180 + smooth(0.64, 0.82, p) * 180;
-      var rotYDeg = wH * (mx * 18) + wSp * spRotY + wSl * slSpin + wSt * 360;
+      var spRotY = rf < 1 ? fRot + smooth(0.06, 0.88, rf) * (dA - fRot) : dA + (dB - dA) * fr;
+      var slSpin = dB + smooth(0.64, 0.82, p) * ((fRot + 360) - dB);
+      var rotYDeg = wH * (fRot + mx * 18) + wSp * spRotY + wSl * slSpin + wSt * (fRot + 360);
       m3dApi.sync({ url: fa.model3d, vw: vw, vh: vh, x: aX, y: aY, pxH: aBase * aSc, rotZ: aRot, rotYDeg: rotYDeg, rotXDeg: wH * (mx * -3.5), op: aOp, br: aBr, color: fa.c });
     } else if (m3dApi) {
       m3dApi.hide();
@@ -10584,13 +10611,70 @@ body.preloading .corner { opacity: 0; }
     return initPromise;
   }
 
-  async function ensure(url) {
-    if (!url || cache.has(url) || loading.has(url) || failed.has(url)) return;
+  const snapCache = new Map();
+  let snapRenderer = null, snapScene = null, snapCam = null, snapRim = null;
+
+  function renderGlbSnapshot(wrapper, fRotDeg, colorHex, prodAr) {
+    try {
+      const sh = 680;
+      const ar = Math.max(0.28, Math.min(1.25, +prodAr || 0.55));
+      const sw = Math.max(200, Math.round(sh * ar));
+      if (!snapRenderer) {
+        snapRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        snapRenderer.setPixelRatio(1);
+        snapRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        snapRenderer.toneMappingExposure = 1.12;
+        snapRenderer.outputColorSpace = THREE.SRGBColorSpace;
+        snapScene = new THREE.Scene();
+        snapScene.environment = scene.environment;
+        snapScene.environmentIntensity = 0.72;
+        snapCam = new THREE.PerspectiveCamera(34, sw / sh, 0.1, 100);
+        const k = new THREE.DirectionalLight(0xffffff, 1.55); k.position.set(1.2, 5.8, 4.2); snapScene.add(k);
+        const botL = new THREE.DirectionalLight(0xf2f7f4, 0.95); botL.position.set(-0.8, -4.6, 4.2); snapScene.add(botL);
+        const fl = new THREE.DirectionalLight(0xeef5f0, 0.55); fl.position.set(-4.5, 1.8, 3.0); snapScene.add(fl);
+        snapRim = new THREE.DirectionalLight(0x6cc24a, 1.05); snapRim.position.set(0.2, 3.5, -5.0); snapScene.add(snapRim);
+        snapScene.add(new THREE.AmbientLight(0xffffff, 0.34));
+      }
+      if (snapRim && colorHex) snapRim.color.set(colorHex);
+      const clone = wrapper.clone();
+      clone.rotation.set(0, (fRotDeg || 0) * Math.PI / 180, 0);
+      clone.updateMatrixWorld(true);
+      // Measure rotated 3D box (including front depth +Z!) so top cap & bottom base NEVER clip
+      const rBox = new THREE.Box3().setFromObject(clone);
+      const rSize = new THREE.Vector3();
+      rBox.getSize(rSize);
+      const tanHalfFov = Math.tan(17 * Math.PI / 180);
+      const halfDepth = rSize.z * 0.5;
+      // Fit both full height (1.03 safety margin) and full width (1.04 safety margin) cleanly at front plane
+      const zForH = (rSize.y * 0.5 * 1.03) / tanHalfFov + halfDepth;
+      const zForW = (rSize.x * 0.5 * 1.04) / (tanHalfFov * (sw / sh)) + halfDepth;
+      snapCam.position.set(0, 0, Math.max(zForH, zForW));
+      snapRenderer.setSize(sw, sh, false);
+      snapCam.aspect = sw / sh;
+      snapCam.updateProjectionMatrix();
+      snapScene.add(clone);
+      snapRenderer.clear();
+      snapRenderer.render(snapScene, snapCam);
+      const url = snapRenderer.domElement.toDataURL('image/png');
+      snapScene.remove(clone);
+      return url;
+    } catch (e) { return null; }
+  }
+
+  async function ensure(url, prodIdx, fRotDeg, colorHex, prodAr) {
+    if (!url) return;
+    if (cache.has(url)) {
+      if (prodIdx != null && snapCache.has(url) && window.__setCan3DSnap) {
+        window.__setCan3DSnap(prodIdx, snapCache.get(url));
+      }
+      return;
+    }
+    if (loading.has(url) || failed.has(url)) return;
     loading.add(url);
     const ok = await initEngine();
     if (!ok) { loading.delete(url); failed.add(url); return; }
     loader.load(
-      url,
+      url + "?v=3",
       (gltf) => {
         const obj = gltf.scene;
         const box = new THREE.Box3().setFromObject(obj);
@@ -10605,6 +10689,11 @@ body.preloading .corner { opacity: 0; }
         const wrapper = new THREE.Group();
         wrapper.add(obj);
         cache.set(url, wrapper);
+        const snap = renderGlbSnapshot(wrapper, fRotDeg || 0, colorHex, prodAr);
+        if (snap) {
+          snapCache.set(url, snap);
+          if (prodIdx != null && window.__setCan3DSnap) window.__setCan3DSnap(prodIdx, snap);
+        }
         loading.delete(url);
       },
       undefined,
@@ -10620,6 +10709,8 @@ body.preloading .corner { opacity: 0; }
     if (!visible) return;
     visible = false;
     canvas.classList.remove('on');
+    canvas.style.opacity = '0';
+    if (renderer) renderer.clear();
   }
 
   function sync(s) {
@@ -10642,7 +10733,7 @@ body.preloading .corner { opacity: 0; }
     if (rimLight && s.color) rimLight.color.set(s.color);
     renderer.toneMappingExposure = 1.12 * Math.max(0.25, s.br);
 
-    const sc = (s.pxH / Math.max(1, s.vh)) * VIS_H / 2.0;
+    const sc = (s.pxH / Math.max(1, s.vh)) * VIS_H / 2.12;
     rootGroup.scale.setScalar(sc);
     rootGroup.position.set((s.x / Math.max(1, s.vh)) * VIS_H, -(s.y / Math.max(1, s.vh)) * VIS_H, 0);
     rootGroup.rotation.set(
@@ -10654,6 +10745,7 @@ body.preloading .corner { opacity: 0; }
   }
 
   window.__M3D = { ensure, isReady, sync, hide };
+  if (window.__onM3DReady) window.__onM3DReady();
 })();
 </script>
 </body></html>
