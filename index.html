@@ -74,6 +74,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@300;400;600;700&family=Lalezar&display=swap" rel="stylesheet">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <style>
 /* Concept: dark metallic stage kept from the drop-page, retuned to soil and leaf. Five product packs drift in a row, scroll pulls one into a coloured spotlight with three short spec panels, then a parade, then a loud FAQ. Arabic, right-to-left. Single deliberate dark look. */
@@ -128,6 +129,8 @@ a { color: inherit; }
 }
 
 .can-layer { position: absolute; inset: 0; z-index: 1; }
+.stage-3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .18s ease; }
+.stage-3d.on { opacity: 1; }
 /* spotlight: everything is shaded except one lit area that follows the current info block */
 .shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; --lx: 50%; --ly: 50%; --rx: 300px; --ry: 200px;
   --tg: linear-gradient(270deg, rgba(0,0,0,.62), rgba(0,0,0,0) 46%);
@@ -742,6 +745,7 @@ body.preloading .corner { opacity: 0; }
     <div class="slogan" id="slogan" aria-hidden="true"><div class="disp" id="sl1">أرض أغنى</div><div class="disp" id="sl2">محصول أوفر</div></div>
     <div class="pack-table" id="packTable" aria-hidden="true"></div>
     <div class="can-layer" id="cans"></div>
+    <canvas class="stage-3d" id="stage3d" aria-hidden="true"></canvas>
     <div class="shade" id="shade"></div>
     <div class="hud" id="hud">
       <button class="arrow l" id="next" type="button" aria-label="المنتج التالي"><svg viewBox="0 0 18 30" aria-hidden="true"><circle cx="13" cy="5" r="2.05" opacity=".4"/><circle cx="9" cy="10" r="2.05" opacity=".72"/><circle cx="5" cy="15" r="2.2" opacity="1"/><circle cx="9" cy="20" r="2.05" opacity=".72"/><circle cx="13" cy="25" r="2.05" opacity=".4"/></svg></button>
@@ -964,25 +968,29 @@ body.preloading .corner { opacity: 0; }
                 0.646,
                 0.276,
                 0.384,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.68,
                 0.39,
                 0.38,
-                0.13
+                0.13,
+                180
             ],
             [
                 0.635,
                 0.515,
                 0.36,
-                0.05
+                0.05,
+                180
             ],
             [
                 0.68,
                 0.87,
                 0.38,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "كبرون",
@@ -1085,7 +1093,8 @@ body.preloading .corner { opacity: 0; }
             0.68,
             0.48
         ],
-        "exactSpot": true
+        "exactSpot": true,
+        "model3d": "models-3d/capron.glb"
     },
     {
         "k": "area",
@@ -1311,25 +1320,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.325,
                 0.4,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.463,
                 0.467,
                 0.446,
-                0.105
+                0.105,
+                180
             ],
             [
                 0.5,
                 0.665,
                 0.32,
-                0.065
+                0.065,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "كال فورد",
@@ -1437,7 +1450,8 @@ body.preloading .corner { opacity: 0; }
             0.5,
             0.54
         ],
-        "exactSpot": true
+        "exactSpot": true,
+        "model3d": "models-3d/calford.glb"
     },
     {
         "k": "curforco",
@@ -1463,31 +1477,36 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.315,
                 0.4,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.475,
                 0.44,
-                0.135
+                0.135,
+                180
             ],
             [
                 0.5,
                 0.64,
                 0.38,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.5,
                 0.695,
                 0.38,
-                0.04
+                0.04,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "سي يو فورس",
@@ -1594,7 +1613,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/curforco.glb"
     },
     {
         "k": "maxcopper",
@@ -1620,25 +1640,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.31,
                 0.42,
-                0.05
+                0.05,
+                180
             ],
             [
                 0.5,
                 0.5,
                 0.45,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.5,
                 0.69,
                 0.42,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.5,
                 0.78,
                 0.44,
-                0.07
+                0.07,
+                180
             ]
         ],
         "l1": "ماكس كوبر",
@@ -1720,7 +1744,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/maxcopper.glb"
     },
     {
         "k": "zink",
@@ -1746,25 +1771,29 @@ body.preloading .corner { opacity: 0; }
                 0.62,
                 0.34,
                 0.34,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.65,
                 0.515,
                 0.36,
-                0.145
+                0.145,
+                180
             ],
             [
                 0.65,
                 0.68,
                 0.34,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.63,
                 0.78,
                 0.38,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "زنك",
@@ -1866,7 +1895,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.62,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/zink.glb"
     },
     {
         "k": "growforce",
@@ -2080,25 +2110,29 @@ body.preloading .corner { opacity: 0; }
                 0.44,
                 0.205,
                 0.42,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.44,
                 0.42,
                 0.44,
-                0.16
+                0.16,
+                180
             ],
             [
                 0.46,
                 0.69,
                 0.4,
-                0.085
+                0.085,
+                180
             ],
             [
                 0.46,
                 0.855,
                 0.44,
-                0.085
+                0.085,
+                180
             ]
         ],
         "l1": "فوسفو فورس",
@@ -2208,7 +2242,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.46,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/phospho.glb"
     },
     {
         "k": "ecoforce",
@@ -2234,25 +2269,29 @@ body.preloading .corner { opacity: 0; }
                 0.44,
                 0.175,
                 0.42,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.44,
                 0.435,
                 0.44,
-                0.18
+                0.18,
+                180
             ],
             [
                 0.46,
                 0.72,
                 0.4,
-                0.08
+                0.08,
+                180
             ],
             [
                 0.46,
                 0.875,
                 0.44,
-                0.085
+                0.085,
+                180
             ]
         ],
         "l1": "إيكو فورس",
@@ -2362,7 +2401,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.46,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/ecoforce.glb"
     },
     {
         "k": "pota",
@@ -2388,25 +2428,29 @@ body.preloading .corner { opacity: 0; }
                 0.44,
                 0.175,
                 0.42,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.44,
                 0.43,
                 0.44,
-                0.17
+                0.17,
+                180
             ],
             [
                 0.46,
                 0.715,
                 0.4,
-                0.08
+                0.08,
+                180
             ],
             [
                 0.46,
                 0.87,
                 0.44,
-                0.085
+                0.085,
+                180
             ]
         ],
         "l1": "بوتا فورس",
@@ -2511,7 +2555,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.46,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/pota.glb"
     },
     {
         "k": "borofast",
@@ -2537,25 +2582,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.305,
                 0.42,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.515,
                 0.44,
-                0.165
+                0.165,
+                180
             ],
             [
                 0.5,
                 0.73,
                 0.42,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.5,
                 0.805,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "بورو فاست",
@@ -2661,7 +2710,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/borofast.glb"
     },
     {
         "k": "high-growth-bag",
@@ -2687,25 +2737,29 @@ body.preloading .corner { opacity: 0; }
                 0.52,
                 0.34,
                 0.44,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.55,
                 0.49,
                 0.46,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.55,
                 0.68,
                 0.46,
-                0.1
+                0.1,
+                180
             ],
             [
                 0.52,
                 0.83,
                 0.44,
-                0.09
+                0.09,
+                180
             ]
         ],
         "l1": "هاي جروث",
@@ -2816,7 +2870,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.52,
             0.56
-        ]
+        ],
+        "model3d": "models-3d/high-growth-bag.glb"
     },
     {
         "k": "sal-force",
@@ -3039,25 +3094,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.31,
                 0.42,
-                0.05
+                0.05,
+                180
             ],
             [
                 0.5,
                 0.5,
                 0.45,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.5,
                 0.69,
                 0.42,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.5,
                 0.78,
                 0.44,
-                0.07
+                0.07,
+                180
             ]
         ],
         "l1": "اورجانو فورس",
@@ -3148,7 +3207,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/organo-force.glb"
     },
     {
         "k": "cidosilica",
@@ -3245,25 +3305,29 @@ body.preloading .corner { opacity: 0; }
                 0.52,
                 0.34,
                 0.44,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.55,
                 0.49,
                 0.46,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.55,
                 0.68,
                 0.46,
-                0.1
+                0.1,
+                180
             ],
             [
                 0.52,
                 0.83,
                 0.44,
-                0.09
+                0.09,
+                180
             ]
         ],
         "l1": "فلورا - ك",
@@ -3370,7 +3434,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.52,
             0.56
-        ]
+        ],
+        "model3d": "models-3d/flora-k-bag.glb"
     },
     {
         "k": "cortiano",
@@ -3550,25 +3615,29 @@ body.preloading .corner { opacity: 0; }
                 0.52,
                 0.34,
                 0.44,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.55,
                 0.49,
                 0.46,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.55,
                 0.68,
                 0.46,
-                0.1
+                0.1,
+                180
             ],
             [
                 0.52,
                 0.83,
                 0.44,
-                0.09
+                0.09,
+                180
             ]
         ],
         "l1": "مالتي سول",
@@ -3679,7 +3748,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.52,
             0.56
-        ]
+        ],
+        "model3d": "models-3d/multysoul.glb"
     },
     {
         "k": "garden-fertilizer",
@@ -3705,25 +3775,29 @@ body.preloading .corner { opacity: 0; }
                 0.52,
                 0.34,
                 0.44,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.55,
                 0.49,
                 0.46,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.55,
                 0.68,
                 0.46,
-                0.1
+                0.1,
+                180
             ],
             [
                 0.52,
                 0.83,
                 0.44,
-                0.09
+                0.09,
+                180
             ]
         ],
         "l1": "جاردينيا",
@@ -3830,7 +3904,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.52,
             0.56
-        ]
+        ],
+        "model3d": "models-3d/garden-fertilizer.glb"
     },
     {
         "k": "active-potassium",
@@ -3856,25 +3931,29 @@ body.preloading .corner { opacity: 0; }
                 0.52,
                 0.34,
                 0.44,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.55,
                 0.49,
                 0.46,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.55,
                 0.68,
                 0.46,
-                0.1
+                0.1,
+                180
             ],
             [
                 0.52,
                 0.83,
                 0.44,
-                0.09
+                0.09,
+                180
             ]
         ],
         "l1": "أكتف",
@@ -3985,7 +4064,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.52,
             0.56
-        ]
+        ],
+        "model3d": "models-3d/active-potassium.glb"
     },
     {
         "k": "action-calcium",
@@ -4359,25 +4439,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.31,
                 0.42,
-                0.05
+                0.05,
+                180
             ],
             [
                 0.5,
                 0.5,
                 0.45,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.5,
                 0.69,
                 0.42,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.5,
                 0.78,
                 0.44,
-                0.07
+                0.07,
+                180
             ]
         ],
         "l1": "زنك 8%",
@@ -4459,7 +4543,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/zink-half-liter.glb"
     },
     {
         "k": "micro-falcon",
@@ -4552,25 +4637,29 @@ body.preloading .corner { opacity: 0; }
                 0.68,
                 0.53,
                 0.28,
-                0.09
+                0.09,
+                180
             ],
             [
                 0.68,
                 0.65,
                 0.28,
-                0.09
+                0.09,
+                180
             ],
             [
                 0.35,
                 0.57,
                 0.28,
-                0.12
+                0.12,
+                180
             ],
             [
                 0.42,
                 0.75,
                 0.38,
-                0.1
+                0.1,
+                180
             ]
         ],
         "l1": "بوتا - كيه",
@@ -4673,7 +4762,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.58
-        ]
+        ],
+        "model3d": "models-3d/pota-k-liquid.glb"
     },
     {
         "k": "sal-powder",
@@ -5068,31 +5158,36 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.305,
                 0.44,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.5,
                 0.41,
                 0.44,
-                0.11
+                0.11,
+                180
             ],
             [
                 0.5,
                 0.535,
                 0.42,
-                0.065
+                0.065,
+                180
             ],
             [
                 0.5,
                 0.655,
                 0.42,
-                0.09
+                0.09,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "أمينو أت",
@@ -5224,7 +5319,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/amino-at.glb"
     },
     {
         "k": "algavita",
@@ -5250,31 +5346,36 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.305,
                 0.42,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.41,
                 0.44,
-                0.11
+                0.11,
+                180
             ],
             [
                 0.5,
                 0.535,
                 0.42,
-                0.07
+                0.07,
+                180
             ],
             [
                 0.5,
                 0.655,
                 0.44,
-                0.08
+                0.08,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "الجافيتا",
@@ -5381,7 +5482,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/algavita.glb"
     },
     {
         "k": "biocare",
@@ -5407,25 +5509,29 @@ body.preloading .corner { opacity: 0; }
                 0.62,
                 0.365,
                 0.36,
-                0.05
+                0.05,
+                180
             ],
             [
                 0.64,
                 0.54,
                 0.36,
-                0.145
+                0.145,
+                180
             ],
             [
                 0.65,
                 0.715,
                 0.34,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.62,
                 0.785,
                 0.38,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "بايوكير",
@@ -5536,7 +5642,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.62,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/biocare.glb"
     },
     {
         "k": "gabry-growth-jar",
@@ -5721,25 +5828,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.315,
                 0.42,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.485,
                 0.44,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.5,
                 0.68,
                 0.42,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "بي بي أس",
@@ -5838,7 +5949,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/pps-potassium.glb"
     },
     {
         "k": "big-soul",
@@ -5959,25 +6071,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.31,
                 0.42,
-                0.05
+                0.05,
+                180
             ],
             [
                 0.5,
                 0.5,
                 0.45,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.5,
                 0.69,
                 0.42,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.5,
                 0.78,
                 0.44,
-                0.07
+                0.07,
+                180
             ]
         ],
         "l1": "جاست فييد",
@@ -6064,7 +6180,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/just-feed.glb"
     },
     {
         "k": "grand-indole",
@@ -6264,25 +6381,29 @@ body.preloading .corner { opacity: 0; }
                 0.64,
                 0.31,
                 0.38,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.67,
                 0.425,
                 0.36,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.67,
                 0.46,
                 0.36,
-                0.035
+                0.035,
+                180
             ],
             [
                 0.68,
                 0.76,
                 0.36,
-                0.06
+                0.06,
+                180
             ]
         ],
         "l1": "جوكر",
@@ -6372,7 +6493,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.66,
             0.48
-        ]
+        ],
+        "model3d": "models-3d/joker-green.glb"
     },
     {
         "k": "gold-plant",
@@ -6588,31 +6710,36 @@ body.preloading .corner { opacity: 0; }
                 0.64,
                 0.335,
                 0.34,
-                0.04
+                0.04,
+                180
             ],
             [
                 0.74,
                 0.425,
                 0.24,
-                0.1
+                0.1,
+                180
             ],
             [
                 0.74,
                 0.555,
                 0.24,
-                0.09
+                0.09,
+                180
             ],
             [
                 0.74,
                 0.655,
                 0.24,
-                0.065
+                0.065,
+                180
             ],
             [
                 0.64,
                 0.775,
                 0.36,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "حديد مخلبي",
@@ -6724,7 +6851,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.64,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/iron-chelate.glb"
     },
     {
         "k": "roza-n",
@@ -6817,25 +6945,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.34,
                 0.44,
-                0.085
+                0.085,
+                180
             ],
             [
                 0.5,
                 0.525,
                 0.44,
-                0.145
+                0.145,
+                180
             ],
             [
                 0.5,
                 0.695,
                 0.42,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "رووت فيرت",
@@ -6946,7 +7078,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/root-fert.glb"
     },
     {
         "k": "citro-po",
@@ -6972,31 +7105,36 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.285,
                 0.42,
-                0.04
+                0.04,
+                180
             ],
             [
                 0.5,
                 0.415,
                 0.44,
-                0.135
+                0.135,
+                180
             ],
             [
                 0.5,
                 0.58,
                 0.44,
-                0.09
+                0.09,
+                180
             ],
             [
                 0.5,
                 0.695,
                 0.42,
-                0.07
+                0.07,
+                180
             ],
             [
                 0.5,
                 0.795,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "سترو بو",
@@ -7111,7 +7249,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/citro-po.glb"
     },
     {
         "k": "setting",
@@ -7228,31 +7367,36 @@ body.preloading .corner { opacity: 0; }
                 0.64,
                 0.22,
                 0.38,
-                0.035
+                0.035,
+                180
             ],
             [
                 0.66,
                 0.295,
                 0.38,
-                0.08
+                0.08,
+                180
             ],
             [
                 0.68,
                 0.385,
                 0.38,
-                0.075
+                0.075,
+                180
             ],
             [
                 0.69,
                 0.455,
                 0.36,
-                0.04
+                0.04,
+                180
             ],
             [
                 0.68,
                 0.76,
                 0.38,
-                0.06
+                0.06,
+                180
             ]
         ],
         "l1": "سينجرال",
@@ -7371,7 +7515,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.64,
             0.45
-        ]
+        ],
+        "model3d": "models-3d/sengral.glb"
     },
     {
         "k": "flora-potassium",
@@ -7488,25 +7633,29 @@ body.preloading .corner { opacity: 0; }
                 0.46,
                 0.425,
                 0.24,
-                0.08
+                0.08,
+                180
             ],
             [
                 0.69,
                 0.435,
                 0.34,
-                0.11
+                0.11,
+                180
             ],
             [
                 0.46,
                 0.495,
                 0.24,
-                0.04
+                0.04,
+                180
             ],
             [
                 0.64,
                 0.74,
                 0.42,
-                0.085
+                0.085,
+                180
             ]
         ],
         "l1": "فوسفو أديرال",
@@ -7601,7 +7750,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.62,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/phospho-powder.glb"
     },
     {
         "k": "phos-ford",
@@ -7627,31 +7777,36 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.315,
                 0.42,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.475,
                 0.44,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.5,
                 0.62,
                 0.42,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.5,
                 0.695,
                 0.42,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "فوسفورد",
@@ -7755,7 +7910,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/phos-ford.glb"
     },
     {
         "k": "fulvo",
@@ -7781,25 +7937,29 @@ body.preloading .corner { opacity: 0; }
                 0.61,
                 0.3,
                 0.38,
-                0.04
+                0.04,
+                180
             ],
             [
                 0.63,
                 0.48,
                 0.4,
-                0.16
+                0.16,
+                180
             ],
             [
                 0.63,
                 0.665,
                 0.38,
-                0.065
+                0.065,
+                180
             ],
             [
                 0.63,
                 0.745,
                 0.4,
-                0.06
+                0.06,
+                180
             ]
         ],
         "l1": "فولفو",
@@ -7898,7 +8058,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.62,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/fulvo.glb"
     },
     {
         "k": "fengaro",
@@ -7924,25 +8085,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.33,
                 0.42,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.48,
                 0.44,
-                0.135
+                0.135,
+                180
             ],
             [
                 0.5,
                 0.66,
                 0.36,
-                0.075
+                0.075,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "فينجارو",
@@ -8037,7 +8202,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/fengaro.glb"
     },
     {
         "k": "cal-pure",
@@ -8063,25 +8229,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.31,
                 0.42,
-                0.05
+                0.05,
+                180
             ],
             [
                 0.5,
                 0.5,
                 0.45,
-                0.14
+                0.14,
+                180
             ],
             [
                 0.5,
                 0.69,
                 0.42,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.5,
                 0.78,
                 0.44,
-                0.07
+                0.07,
+                180
             ]
         ],
         "l1": "كال بيور",
@@ -8164,7 +8334,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/cal-pure.glb"
     },
     {
         "k": "ktp",
@@ -8190,25 +8361,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.315,
                 0.42,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.43,
                 0.44,
-                0.11
+                0.11,
+                180
             ],
             [
                 0.5,
                 0.615,
                 0.44,
-                0.12
+                0.12,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "بي تي كيه",
@@ -8310,7 +8485,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/ktp.glb"
     },
     {
         "k": "cure-max",
@@ -8336,25 +8512,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.325,
                 0.44,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.47,
                 0.44,
-                0.135
+                0.135,
+                180
             ],
             [
                 0.5,
                 0.66,
                 0.36,
-                0.075
+                0.075,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "كيور ماكس",
@@ -8453,7 +8633,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/cure-max.glb"
     },
     {
         "k": "mancopral",
@@ -8546,25 +8727,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.305,
                 0.42,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.485,
                 0.44,
-                0.145
+                0.145,
+                180
             ],
             [
                 0.5,
                 0.67,
                 0.34,
-                0.055
+                0.055,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "ماج توب",
@@ -8654,7 +8839,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/mag-top.glb"
     },
     {
         "k": "manganese-chelate",
@@ -8680,31 +8866,36 @@ body.preloading .corner { opacity: 0; }
                 0.64,
                 0.345,
                 0.34,
-                0.04
+                0.04,
+                180
             ],
             [
                 0.74,
                 0.44,
                 0.24,
-                0.11
+                0.11,
+                180
             ],
             [
                 0.74,
                 0.585,
                 0.24,
-                0.08
+                0.08,
+                180
             ],
             [
                 0.74,
                 0.68,
                 0.24,
-                0.06
+                0.06,
+                180
             ],
             [
                 0.64,
                 0.775,
                 0.36,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "منجنيز مخلبي",
@@ -8812,7 +9003,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.64,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/manganese-chelate.glb"
     },
     {
         "k": "mega-tonic",
@@ -8906,25 +9098,29 @@ body.preloading .corner { opacity: 0; }
                 0.62,
                 0.525,
                 0.42,
-                0.09
+                0.09,
+                180
             ],
             [
                 0.62,
                 0.645,
                 0.42,
-                0.065
+                0.065,
+                180
             ],
             [
                 0.62,
                 0.73,
                 0.42,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.62,
                 0.81,
                 0.42,
-                0.055
+                0.055,
+                180
             ]
         ],
         "l1": "نوفليز",
@@ -8991,7 +9187,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.6,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/nofleas.glb"
     },
     {
         "k": "nema-trol",
@@ -9017,25 +9214,29 @@ body.preloading .corner { opacity: 0; }
                 0.5,
                 0.37,
                 0.44,
-                0.095
+                0.095,
+                180
             ],
             [
                 0.5,
                 0.545,
                 0.44,
-                0.125
+                0.125,
+                180
             ],
             [
                 0.5,
                 0.675,
                 0.42,
-                0.045
+                0.045,
+                180
             ],
             [
                 0.5,
                 0.79,
                 0.44,
-                0.065
+                0.065,
+                180
             ]
         ],
         "l1": "نيما ترول",
@@ -9121,7 +9322,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.5,
             0.55
-        ]
+        ],
+        "model3d": "models-3d/nema-trol.glb"
     },
     {
         "k": "gold-hemo",
@@ -9147,25 +9349,29 @@ body.preloading .corner { opacity: 0; }
                 0.61,
                 0.3,
                 0.38,
-                0.04
+                0.04,
+                180
             ],
             [
                 0.63,
                 0.475,
                 0.4,
-                0.155
+                0.155,
+                180
             ],
             [
                 0.63,
                 0.665,
                 0.38,
-                0.065
+                0.065,
+                180
             ],
             [
                 0.63,
                 0.745,
                 0.4,
-                0.06
+                0.06,
+                180
             ]
         ],
         "l1": "هيمو جولد",
@@ -9264,7 +9470,8 @@ body.preloading .corner { opacity: 0; }
         "lcBack": [
             0.62,
             0.54
-        ]
+        ],
+        "model3d": "models-3d/gold-hemo.glb"
     }
 ];
   /* PRODUCTS_DATA_END */
@@ -9622,6 +9829,10 @@ body.preloading .corner { opacity: 0; }
     var spX = Fx - oC[0] - vw / 2, spY = Fy - oC[1] - vh / 2 - cy;
     var Lx = Fx + oR[0] - oC[0], Ly = Fy + oR[1] - oC[1];
     var ptrEvt = wH > 0.6 ? 'auto' : 'none';
+    var m3dApi = window.__M3D;
+    if (fa.model3d && m3dApi) m3dApi.ensure(fa.model3d);
+    var use3D = !!(fa.model3d && m3dApi && m3dApi.isReady(fa.model3d));
+    var aX = 0, aY = 0, aRot = 0, aSc = 1, aOp = 0, aBr = 1, aBase = ch0;
     for (var i = 0; i < n; i++) {
       var isA = i === idx ? 1 : 0;
       var dH = wrapD(i - pos + drift);
@@ -9695,7 +9906,8 @@ body.preloading .corner { opacity: 0; }
       var op = wH * ef + wSp * so + wSl * lo + wSt * tEf;
       var rot3d = (wH > 0.15 && !isA && Math.abs(hRotY) > 0.3) ? ' perspective(1100px) rotateY(' + hRotY.toFixed(2) + 'deg)' : '';
       var tf = 'translate3d(' + x.toFixed(1) + 'px,' + (y + cy).toFixed(1) + 'px,0)' + rot3d + ' rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
-      var os = op.toFixed(3), fs = 'brightness(' + br.toFixed(3) + ')' + (isA && wH > 0.5 ? ' drop-shadow(0 0 26px ' + f.c + '77)' : '');
+      if (isA) { aX = x; aY = y + cy; aRot = rot; aSc = sc; aOp = op; aBr = br; aBase = base; }
+      var os = (isA && use3D) ? '0' : op.toFixed(3), fs = 'brightness(' + br.toFixed(3) + ')' + (isA && wH > 0.5 ? ' drop-shadow(0 0 26px ' + f.c + '77)' : '');
       var zi = Math.round(100 - ad * 10 + isA * 50), pe = (isA && wSp > 0.3) ? 'auto' : ptrEvt;
       if (el._tf !== tf) { el.style.transform = tf; el._tf = tf; }
       if (el._os !== os) { el.style.opacity = os; el._os = os; }
@@ -9704,6 +9916,17 @@ body.preloading .corner { opacity: 0; }
       if (el._pe !== pe) { el.style.pointerEvents = pe; el._pe = pe; }
     }
 
+    // Hybrid 3D GLB sync with Ciao Energy spin choreography (0° hero -> 180°/custom details -> 360° slogan spin -> upright packshot)
+    if (use3D) {
+      var dA = (ra && ra.length >= 5) ? +ra[4] : 180;
+      var dB = (rb && rb.length >= 5) ? +rb[4] : dA;
+      var spRotY = rf < 1 ? smooth(0.06, 0.88, rf) * dA : dA + (dB - dA) * fr;
+      var slSpin = 180 + smooth(0.64, 0.82, p) * 180;
+      var rotYDeg = wH * (mx * 18) + wSp * spRotY + wSl * slSpin + wSt * 360;
+      m3dApi.sync({ url: fa.model3d, vw: vw, vh: vh, x: aX, y: aY, pxH: aBase * aSc, rotZ: aRot, rotYDeg: rotYDeg, rotXDeg: wH * (mx * -3.5), op: aOp, br: aBr, color: fa.c });
+    } else if (m3dApi) {
+      m3dApi.hide();
+    }
     // toggle back cover display only for the active product (O(1) instead of looping all 70)
     var nextBackIdx = (fa.imgBack && !openingProduct && wSp > 0.25 && factIdx >= 1) ? idx : -1;
     if (nextBackIdx !== shownBackIdx) {
@@ -10302,4 +10525,135 @@ body.preloading .corner { opacity: 0; }
 })();
 </script>
 
+<script type="module">
+(function () {
+  const canvas = document.getElementById('stage3d');
+  if (!canvas) return;
+  let THREE = null, loader = null, renderer = null, scene = null, camera = null, rimLight = null, rootGroup = null;
+  let initPromise = null, currentUrl = null, activeObj = null, visible = false, lastW = 0, lastH = 0;
+  const cache = new Map();
+  const loading = new Set();
+  const failed = new Set();
+  const VIS_H = 2 * 10 * Math.tan(17 * Math.PI / 180);
+
+  async function initEngine() {
+    if (renderer) return true;
+    if (!initPromise) {
+      initPromise = (async () => {
+        const [threeMod, gltfMod, envMod] = await Promise.all([
+          import('three'),
+          import('three/addons/loaders/GLTFLoader.js'),
+          import('three/addons/environments/RoomEnvironment.js')
+        ]);
+        THREE = threeMod;
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        scene = new THREE.Scene();
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new envMod.RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = 0.72;
+
+        camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+        camera.position.set(0, 0, 10);
+
+        const key = new THREE.DirectionalLight(0xffffff, 1.55);
+        key.position.set(3.5, 5.2, 5.5);
+        scene.add(key);
+
+        const fill = new THREE.DirectionalLight(0xeef5f0, 0.75);
+        fill.position.set(-4.5, 2.2, 3.0);
+        scene.add(fill);
+
+        rimLight = new THREE.DirectionalLight(0x6cc24a, 1.05);
+        rimLight.position.set(0.2, 3.5, -5.0);
+        scene.add(rimLight);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.34));
+
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        loader = new gltfMod.GLTFLoader();
+        return true;
+      })().catch(() => false);
+    }
+    return initPromise;
+  }
+
+  async function ensure(url) {
+    if (!url || cache.has(url) || loading.has(url) || failed.has(url)) return;
+    loading.add(url);
+    const ok = await initEngine();
+    if (!ok) { loading.delete(url); failed.add(url); return; }
+    loader.load(
+      url,
+      (gltf) => {
+        const obj = gltf.scene;
+        const box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        const h = Math.max(0.001, size.y);
+        const normScale = 2.0 / h;
+        obj.scale.setScalar(normScale);
+        obj.position.set(-center.x * normScale, -center.y * normScale, -center.z * normScale);
+        const wrapper = new THREE.Group();
+        wrapper.add(obj);
+        cache.set(url, wrapper);
+        loading.delete(url);
+      },
+      undefined,
+      () => { loading.delete(url); failed.add(url); }
+    );
+  }
+
+  function isReady(url) {
+    return !!url && cache.has(url);
+  }
+
+  function hide() {
+    if (!visible) return;
+    visible = false;
+    canvas.classList.remove('on');
+  }
+
+  function sync(s) {
+    if (!renderer || !cache.has(s.url)) return;
+    if (s.vw !== lastW || s.vh !== lastH) {
+      lastW = s.vw; lastH = s.vh;
+      renderer.setSize(s.vw, s.vh, false);
+      camera.aspect = s.vw / Math.max(1, s.vh);
+      camera.updateProjectionMatrix();
+    }
+    if (currentUrl !== s.url) {
+      if (activeObj) rootGroup.remove(activeObj);
+      activeObj = cache.get(s.url);
+      rootGroup.add(activeObj);
+      currentUrl = s.url;
+    }
+    if (s.op <= 0.01) { hide(); return; }
+    if (!visible) { visible = true; canvas.classList.add('on'); }
+    canvas.style.opacity = s.op.toFixed(3);
+    if (rimLight && s.color) rimLight.color.set(s.color);
+    renderer.toneMappingExposure = 1.12 * Math.max(0.25, s.br);
+
+    const sc = (s.pxH / Math.max(1, s.vh)) * VIS_H / 2.0;
+    rootGroup.scale.setScalar(sc);
+    rootGroup.position.set((s.x / Math.max(1, s.vh)) * VIS_H, -(s.y / Math.max(1, s.vh)) * VIS_H, 0);
+    rootGroup.rotation.set(
+      (s.rotXDeg || 0) * Math.PI / 180,
+      (s.rotYDeg || 0) * Math.PI / 180,
+      -(s.rotZ || 0) * Math.PI / 180
+    );
+    renderer.render(scene, camera);
+  }
+
+  window.__M3D = { ensure, isReady, sync, hide };
+})();
+</script>
 </body></html>
