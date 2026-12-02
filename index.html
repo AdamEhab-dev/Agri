@@ -108,8 +108,7 @@ a { color: inherit; }
 .stage.grab .can { cursor: grab; }
 .stage.dragging, .stage.dragging .can { cursor: grabbing; }
 .floor { position: absolute; inset: 0; background:
-  radial-gradient(ellipse 85% 42% at 50% 104%, rgba(168,176,150,.5), rgba(86,94,76,.26) 45%, transparent 72%),
-  linear-gradient(180deg, #000 0%, #050804 38%, #161a13 72%, #2c3228 100%); }
+  linear-gradient(9.02deg, #98a688 -30%, #4e5a44 15%, #161c13 42%, #000000 66%); }
 .floor::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: repeating-linear-gradient(90deg, transparent 0 6.9%, rgba(255,255,255,.035) 7% 7.1%); mask-image: linear-gradient(180deg, transparent, #000); -webkit-mask-image: linear-gradient(180deg, transparent, #000); }
 .glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 55% 30% at 50% 100%, var(--fc), transparent 70%); opacity: .5; mix-blend-mode: screen; }
 .tint { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse 90% 75% at 50% 85%, color-mix(in srgb, var(--fc) 50%, #000), var(--fd) 55%, #030503 100%); }
@@ -148,7 +147,7 @@ a { color: inherit; }
 /* spotlight: everything is shaded except one lit area that follows the current info block */
 .shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; --lx: 50%; --ly: 50%; --rx: 300px; --ry: 200px;
   --tg: linear-gradient(270deg, rgba(0,0,0,.62), rgba(0,0,0,0) 46%);
-  background: radial-gradient(ellipse calc(var(--rx) * .8) calc(var(--ry) * .8) at var(--lx) var(--ly), color-mix(in srgb, var(--fc) 18%, transparent), transparent 72%),
+  background: radial-gradient(ellipse calc(var(--rx) * .8) calc(var(--ry) * .8) at var(--lx) var(--ly), color-mix(in srgb, var(--fc) 7%, transparent), transparent 72%),
     var(--tg),
     radial-gradient(ellipse var(--rx) var(--ry) at var(--lx) var(--ly), rgba(0,0,0,0) 0%, rgba(0,0,0,0) 58%, rgba(0,0,0,.5) 80%, rgba(0,0,0,.84) 100%); }
 .can { position: absolute; left: 50%; top: 50%; font-size: var(--w, 112px); cursor: pointer; } /* no will-change: it locks the raster scale at the small size and blurs the pack when zoomed */
@@ -9950,7 +9949,7 @@ body.preloading .corner { opacity: 0; }
       var spRotY = rf < 1 ? fRot + smooth(0.06, 0.88, rf) * (dA - fRot) : dA + (dB - dA) * fr;
       var slSpin = dB + smooth(0.64, 0.82, p) * ((fRot + 360) - dB);
       var rotYDeg = wH * (fRot + mx * 18) + wSp * spRotY + wSl * slSpin + wSt * (fRot + 360);
-      m3dApi.sync({ url: fa.model3d, vw: vw, vh: vh, x: aX, y: aY, pxH: aBase * aSc, rotZ: aRot, rotYDeg: rotYDeg, rotXDeg: wH * (mx * -3.5), op: aOp, br: aBr, color: fa.c });
+      m3dApi.sync({ url: fa.model3d, vw: vw, vh: vh, x: aX, y: aY, pxH: aBase * aSc, rotZ: aRot, rotYDeg: rotYDeg, rotXDeg: wH * (mx * -3.5), op: aOp, br: aBr, color: fa.c, spot: wSp * spotOn });
     } else if (m3dApi) {
       m3dApi.hide();
     }
@@ -10556,12 +10555,39 @@ body.preloading .corner { opacity: 0; }
 (function () {
   const canvas = document.getElementById('stage3d');
   if (!canvas) return;
-  let THREE = null, loader = null, renderer = null, scene = null, camera = null, rimLight = null, rootGroup = null;
+  let THREE = null, loader = null, renderer = null, scene = null, camera = null, keyLight = null, hemiLight = null, fillLight = null, rimLight = null, ambLight = null, rootGroup = null;
   let initPromise = null, currentUrl = null, activeObj = null, visible = false, lastW = 0, lastH = 0;
   const cache = new Map();
   const loading = new Set();
   const failed = new Set();
   const VIS_H = 2 * 10 * Math.tan(17 * Math.PI / 180);
+
+  function upgradeGlossyMaterials(obj) {
+    obj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const old = child.material;
+      const nm = (old.name || child.name || '').toLowerCase();
+      const isPlastic = /body|cap|lid|neck/.test(nm);
+      const mat = new THREE.MeshPhysicalMaterial({
+        name: old.name,
+        color: old.color ? old.color.clone() : new THREE.Color(0xffffff),
+        map: old.map || null,
+        normalMap: old.normalMap || null,
+        roughnessMap: old.roughnessMap || null,
+        metalness: isPlastic ? 0.03 : 0.04,
+        roughness: isPlastic ? 0.24 : 0.38,
+        clearcoat: isPlastic ? 0.60 : 0.34,
+        clearcoatRoughness: isPlastic ? 0.18 : 0.34,
+        specularIntensity: isPlastic ? 0.85 : 0.52,
+        reflectivity: isPlastic ? 0.72 : 0.48,
+        envMapIntensity: isPlastic ? 0.85 : 0.58,
+        side: old.side
+      });
+      if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); }
+      child.material = mat;
+      if (old.dispose) old.dispose();
+    });
+  }
 
   async function initEngine() {
     if (renderer) return true;
@@ -10575,31 +10601,36 @@ body.preloading .corner { opacity: 0; }
         THREE = threeMod;
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.12;
+        renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
         renderer.outputColorSpace = THREE.SRGBColorSpace;
 
         scene = new THREE.Scene();
         const pmrem = new THREE.PMREMGenerator(renderer);
-        scene.environment = pmrem.fromScene(new envMod.RoomEnvironment(), 0.04).texture;
-        scene.environmentIntensity = 0.72;
+        scene.environment = pmrem.fromScene(new envMod.RoomEnvironment(), 0.045).texture;
+        scene.environmentIntensity = 0.58;
 
         camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
         camera.position.set(0, 0, 10);
 
-        const key = new THREE.DirectionalLight(0xffffff, 1.55);
-        key.position.set(3.5, 5.2, 5.5);
-        scene.add(key);
+        // True-color bright studio rig (matches 2D products like Mega X / Mancoppral, ZERO center glare on white bags!)
+        hemiLight = new THREE.HemisphereLight(0xffffff, 0xf2f4f2, 1.48);
+        scene.add(hemiLight);
 
-        const fill = new THREE.DirectionalLight(0xeef5f0, 0.75);
-        fill.position.set(-4.5, 2.2, 3.0);
-        scene.add(fill);
+        keyLight = new THREE.DirectionalLight(0xffffff, 0.68);
+        keyLight.position.set(6.8, 5.0, 1.5);
+        scene.add(keyLight);
 
-        rimLight = new THREE.DirectionalLight(0x6cc24a, 1.05);
-        rimLight.position.set(0.2, 3.5, -5.0);
+        fillLight = new THREE.DirectionalLight(0xffffff, 0.56);
+        fillLight.position.set(-6.6, 4.2, 1.8);
+        scene.add(fillLight);
+
+        rimLight = new THREE.DirectionalLight(0x6cc24a, 0.65);
+        rimLight.position.set(-0.3, 3.8, -5.2);
         scene.add(rimLight);
 
-        scene.add(new THREE.AmbientLight(0xffffff, 0.34));
+        ambLight = new THREE.AmbientLight(0xffffff, 0.34);
+        scene.add(ambLight);
 
         rootGroup = new THREE.Group();
         scene.add(rootGroup);
@@ -10622,18 +10653,18 @@ body.preloading .corner { opacity: 0; }
       if (!snapRenderer) {
         snapRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
         snapRenderer.setPixelRatio(1);
-        snapRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-        snapRenderer.toneMappingExposure = 1.12;
+        snapRenderer.toneMapping = THREE.NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
+        snapRenderer.toneMappingExposure = 1.18;
         snapRenderer.outputColorSpace = THREE.SRGBColorSpace;
         snapScene = new THREE.Scene();
         snapScene.environment = scene.environment;
-        snapScene.environmentIntensity = 0.72;
+        snapScene.environmentIntensity = 0.58;
         snapCam = new THREE.PerspectiveCamera(34, sw / sh, 0.1, 100);
-        const k = new THREE.DirectionalLight(0xffffff, 1.55); k.position.set(1.2, 5.8, 4.2); snapScene.add(k);
-        const botL = new THREE.DirectionalLight(0xf2f7f4, 0.95); botL.position.set(-0.8, -4.6, 4.2); snapScene.add(botL);
-        const fl = new THREE.DirectionalLight(0xeef5f0, 0.55); fl.position.set(-4.5, 1.8, 3.0); snapScene.add(fl);
-        snapRim = new THREE.DirectionalLight(0x6cc24a, 1.05); snapRim.position.set(0.2, 3.5, -5.0); snapScene.add(snapRim);
-        snapScene.add(new THREE.AmbientLight(0xffffff, 0.34));
+        snapScene.add(new THREE.HemisphereLight(0xffffff, 0xf2f4f2, 1.52));
+        const k = new THREE.DirectionalLight(0xffffff, 0.68); k.position.set(6.8, 5.0, 1.5); snapScene.add(k);
+        const fl = new THREE.DirectionalLight(0xffffff, 0.58); fl.position.set(-6.6, 4.2, 1.8); snapScene.add(fl);
+        snapRim = new THREE.DirectionalLight(0x6cc24a, 0.65); snapRim.position.set(-0.3, 3.8, -5.2); snapScene.add(snapRim);
+        snapScene.add(new THREE.AmbientLight(0xffffff, 0.36));
       }
       if (snapRim && colorHex) snapRim.color.set(colorHex);
       const clone = wrapper.clone();
@@ -10674,9 +10705,10 @@ body.preloading .corner { opacity: 0; }
     const ok = await initEngine();
     if (!ok) { loading.delete(url); failed.add(url); return; }
     loader.load(
-      url + "?v=3",
+      url + "?v=4",
       (gltf) => {
         const obj = gltf.scene;
+        upgradeGlossyMaterials(obj);
         const box = new THREE.Box3().setFromObject(obj);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
@@ -10730,8 +10762,14 @@ body.preloading .corner { opacity: 0; }
     if (s.op <= 0.01) { hide(); return; }
     if (!visible) { visible = true; canvas.classList.add('on'); }
     canvas.style.opacity = s.op.toFixed(3);
-    if (rimLight && s.color) rimLight.color.set(s.color);
-    renderer.toneMappingExposure = 1.12 * Math.max(0.25, s.br);
+    const sp = Math.max(0, Math.min(1, s.spot || 0));
+    if (hemiLight) hemiLight.intensity = 1.48 * (1 - sp * 0.34);
+    if (keyLight) keyLight.intensity = 0.68 * (1 - sp * 0.82);
+    if (fillLight) fillLight.intensity = 0.56 * (1 - sp * 0.76);
+    if (rimLight) { if (s.color) rimLight.color.set(s.color); rimLight.intensity = 0.65 * (1 - sp * 0.85); }
+    if (ambLight) ambLight.intensity = 0.34 + sp * 0.34;
+    scene.environmentIntensity = 0.58 * (1 - sp * 0.78);
+    renderer.toneMappingExposure = (1.15 - sp * 0.19) * Math.max(0.25, s.br);
 
     const sc = (s.pxH / Math.max(1, s.vh)) * VIS_H / 2.12;
     rootGroup.scale.setScalar(sc);
